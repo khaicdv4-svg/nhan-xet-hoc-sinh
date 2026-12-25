@@ -594,8 +594,8 @@
             .student-table-scroll th { padding: 7px 10px; font-size: 13px; vertical-align: middle; } .student-table-scroll th div + div { display: none; }
             .student-table-scroll th:nth-child(1) { width: 46px; } .student-table-scroll th:nth-child(2) { width: 150px; } .student-table-scroll th:nth-child(3) { width: 192px; } .student-table-scroll td select { font-size: 12.5px; padding: 6px 2px; min-height: 38px; }
             .student-table-scroll th:nth-child(4) { width: 164px; } .student-table-scroll th:nth-child(6) { width: 62px; }
-            .student-table-scroll td { padding: 8px 9px; } .student-table-scroll td:first-child { padding-top: 14px; }
-            .student-table-scroll td textarea { min-height: 78px; padding: 7px 9px; font-size: 14.5px !important; line-height: 1.5; }
+            .student-table-scroll td { padding: 6px 9px; vertical-align: middle; } .student-table-scroll td:first-child { padding-top: 6px; } .student-table-scroll td:nth-child(2) > div:first-child { line-height: 1.35; } .student-table-scroll td input { min-height: 38px; padding: 6px 10px; } .student-table-scroll td button { min-height: 38px; min-width: 40px; padding: 6px; }
+            .student-table-scroll td textarea { min-height: 58px; field-sizing: content; padding: 6px 9px; font-size: 14.5px !important; line-height: 1.5; }
             .empty-students { padding: 28px 18px !important; }
             .workspace-bottom { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: var(--marker-soft); border-top: 2px solid var(--blue); }
             .workspace-bottom .table-footer { flex: 1; min-width: 0; padding: 0; background: transparent; border: 0; }
@@ -768,7 +768,7 @@
                                         <div id="tableLevelColumnSub" class="text-xs font-medium text-[#c9d9f5] normal-case">Môn học: T / H / C</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[260px]">
-                                        <div>Từ khóa (tùy chọn)</div>
+                                        <div title="Bỏ trống thì máy tự viết theo PPCT và mức đạt">Từ khóa (tùy chọn)</div>
                                         <div class="text-xs font-medium text-[#c9d9f5] normal-case">Bỏ trống máy tự viết theo PPCT</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[390px]">
@@ -4034,8 +4034,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                 <tr class="hover:bg-[#f3f7fd] transition ${idx === activeStudentIdForChip ? 'bg-[#fff3b8]' : ''}" onclick="setActiveStudentRow(${idx})">
                     <td class="py-3.5 px-3 text-center font-black text-[#44546f] text-base">${st.stt}</td>
                     <td class="py-3.5 px-4">
-                        <div class="font-extrabold text-[#18233a] text-base sm:text-lg">${st.name}</div>
-                        <div class="text-xs sm:text-sm text-[#44546f] font-bold">Mã: ${st.code || '---'} • NS: ${st.dob || '---'}</div>
+                        <div class="font-extrabold text-[#18233a] text-base sm:text-lg" title="Mã: ${escapeHtml(st.code || '---')} • Ngày sinh: ${escapeHtml(st.dob || '---')}">${st.name}</div>
                     </td>
                     <td class="py-3.5 px-3">
                         <select onchange="updateStudentLevel(${idx}, this.value, '${activeTargetKey}')"
@@ -4050,9 +4049,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                             oninput="updateStudentKeywords(${idx}, this.value)"
                             placeholder="VD: chữ đẹp, tính nhanh, hay giúp bạn..."
                             class="w-full input-vintage rounded-xl px-3.5 py-2 text-sm sm:text-base">
-                        <div class="flex flex-wrap gap-1.5 mt-1.5">
-                            ${detectedTags}
-                        </div>
+                        ${detectedTags ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${detectedTags}</div>` : ""}
                     </td>
                     <td class="py-3.5 px-4">
                         <textarea rows="2"
@@ -4087,7 +4084,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
 
         function getDetectedCategoryBadges(keywordsStr) {
             if (!keywordsStr || !keywordsStr.trim()) {
-                return `<span class="text-xs text-[#44546f] font-semibold italic">Tự động viết theo PPCT & Mức độ</span>`;
+                return "";
             }
             const lower = keywordsStr.toLowerCase();
             const badges = new Set();

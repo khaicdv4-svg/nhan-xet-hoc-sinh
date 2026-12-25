@@ -555,10 +555,11 @@
             .ppct-feedback { margin: 0; padding: 6px 12px; max-height: 70px; overflow-y: auto; flex-shrink: 0; }
             .workspace { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; box-shadow: none; }
             .workspace > * { flex-shrink: 0; }
-            .workspace-heading { padding: 7px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
-            .workspace-actions { gap: 6px; }
-            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 36px; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
-            .table-toolbar { padding: 6px 14px; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); }
+            .workspace-heading { padding: 8px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
+            .workspace-actions { gap: 10px; flex-wrap: nowrap; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 44px; padding: 8px 18px; font-size: 15px; white-space: nowrap; border-radius: 10px; }
+            .suggest-button { min-height: 34px; padding: 4px 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+            .table-toolbar { padding: 6px 14px; display: flex; align-items: center; gap: 12px; } .table-toolbar .subject-field { flex: 0 1 420px; } .table-toolbar .search-field { flex: 0 1 300px; margin-left: auto; }
             .table-toolbar .field { display: flex; align-items: center; gap: 8px; max-width: 460px; } .table-toolbar .field > label { margin: 0; white-space: nowrap; }
             .table-toolbar .field select, .table-toolbar .field input { min-height: 34px; padding: 4px 10px; font-size: 14px; }
             .contextual-tools { grid-template-columns: 1fr 1fr; } .contextual-tools > details + details { border-top: 0; border-left: 1px solid var(--line); }
@@ -590,10 +591,13 @@
         }
         @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 540px) {
             .work-layout { grid-template-columns: 282px minmax(0, 1fr); }
-            #workspaceModeLabel { display: none; }
+            #workspaceModeLabel, .table-toolbar .field > label { display: none; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { padding: 8px 14px; font-size: 14px; }
             .student-table-scroll th:nth-child(2) { width: 112px; } .student-table-scroll th:nth-child(3) { width: 184px; } .student-table-scroll td select { font-size: 12px; } .student-table-scroll th:nth-child(4) { width: 112px; }
         }
+        @media (max-width: 1023px) { .suggest-button { grid-column: 1 / -1; justify-self: start; } }
         @media (max-width: 760px) {
+            .workspace-actions { display: grid; grid-template-columns: 1fr 1fr; } .workspace-actions button { justify-content: center; padding: 8px 6px !important; font-size: 14px !important; } .suggest-button { justify-self: stretch; }
             .top-strip { flex-wrap: wrap; gap: 8px; }
             .top-strip .mode-status-panel { flex: 1 1 100%; justify-content: space-between; }
             .top-strip .student-source-label { flex: 1 1 100%; order: 3; }
@@ -711,10 +715,10 @@
   </section>
   </details><div class="sidebar-settings"><nav aria-label="Thông tin và thiết lập" class="header-links"><button type="button"  class="button-quiet" onclick="openModal('modalTT27Rules')">Quy tắc TT27</button><button type="button"  class="button-quiet" onclick="openModal('modalAIKey')"><span id="aiModeBadgeHeader">Chế độ: Miễn phí 100%</span></button></nav></div></aside><div class="work-content">  <p id="ppctUploadFeedback" class="hidden" role="status" aria-live="polite"></p>
   <p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
-    <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnSuggestScore" class="button-secondary hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
+    <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
     <div class="table-toolbar"><div class="field subject-field"><label for="activePreviewTarget">Xem bảng của môn / nhóm</label><select id="activePreviewTarget" onchange="renderStudentTable()" class="input-vintage rounded-xl px-4 py-2 text-base font-extrabold text-[#1d3f8f] cursor-pointer min-w-[240px]">
                                 <!-- Tự động điền các Sheet môn học hoặc NLPC -->
-                            </select></div><div class="field search-field"><label for="searchStudentInput">Tìm học sinh</label><input type="text" id="searchStudentInput" oninput="renderStudentTable()" placeholder="Tìm tên hoặc mã học sinh..." class="w-full input-vintage pl-10 pr-4 py-2 rounded-xl text-base"></div></div>
+                            </select></div><button type="button" id="btnSuggestScore" class="button-secondary suggest-button hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><div class="field search-field"><label for="searchStudentInput">Tìm học sinh</label><input type="text" id="searchStudentInput" oninput="renderStudentTable()" placeholder="Tìm tên hoặc mã học sinh..." class="w-full input-vintage pl-10 pr-4 py-2 rounded-xl text-base"></div></div>
     <div class="contextual-tools"><details class="ppct-context"><summary>Nội dung PPCT đang áp dụng</summary><div id="activeSubjectPPCTBanner" class="px-5 py-3 bg-[#f3f7fd] border-b-2 border-[#cbd8ec] flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 text-sm sm:text-base">
                             <span class="px-2.5 py-0.5 rounded-md bg-[#b3302a] text-[#fff1a8] font-bold text-xs uppercase shrink-0">

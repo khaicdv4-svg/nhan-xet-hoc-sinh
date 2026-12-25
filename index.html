@@ -388,15 +388,6 @@
         .install-steps li { margin-bottom: 6px; }
         .hub-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--ink); }
         .hub-status button { font-weight: 800; color: var(--blue); text-decoration: underline; cursor: pointer; }
-        .hub-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0 0; padding: 12px 18px; border: 1.5px solid #cbd8ec; border-radius: 12px; background: #fff; color: var(--ink); }
-        .hub-dot { width: 14px; height: 14px; border-radius: 50%; background: #8fa3c4; flex-shrink: 0; }
-        .hub-bar[data-state="ok"] { border-color: #6fb487; background: #eaf6ee; } .hub-bar[data-state="ok"] .hub-dot { background: #1f8a4c; }
-        .hub-bar[data-state="backup"] { border-color: #e0c25a; background: #fff7d6; } .hub-bar[data-state="backup"] .hub-dot { background: #c98a00; }
-        .hub-bar-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; font-size: 15px; line-height: 1.55; }
-        .hub-bar-text strong { font-size: 16px; font-weight: 800; color: var(--blue); }
-        .hub-bar-text small { font-size: 13px; color: var(--muted); }
-        .hub-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .hub-bar-actions button { min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--blue); border-radius: 8px; background: #fff; color: var(--blue); font-size: 14px; font-weight: 700; cursor: pointer; }
         .hub-yccd { margin-top: 10px; font-size: 14px; line-height: 1.65; }
         .hub-yccd summary { font-weight: 800; color: var(--blue); cursor: pointer; }
         .hub-yccd ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
@@ -470,6 +461,134 @@
             .header-note { display: none; }
             .student-table-scroll { max-height: 520px; }
         }
+        /* ---------- Bố cục gọn: dải mỏng phía trên, mọi thứ vừa một màn hình ---------- */
+        .page-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+        .app-main { position: relative; }
+        .top-strip { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
+        .top-strip .mode-status-panel { flex-shrink: 0; flex-wrap: nowrap; gap: 10px; padding: 6px 14px; border-radius: 8px; border-left-width: 6px; }
+        .top-strip .mode-status-panel strong { font-size: 15px; white-space: nowrap; }
+        .top-strip .mode-status-panel > span:last-child { font-size: 13px; margin-left: 0; white-space: nowrap; width: auto; }
+        .top-strip .mode-status-caption { display: none; }
+        .top-strip .student-source-label { flex: 1 1 0; min-width: 0; margin: 0; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hub-chip { display: flex; flex-shrink: 0; border: 1.5px solid var(--line-strong); border-radius: 8px; background: #fff; overflow: hidden; }
+        .hub-chip button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; background: transparent; }
+        .hub-chip button:hover { background: rgba(29, 63, 143, .08); }
+        .hub-chip .hub-chip-reload { padding: 6px 10px; border-left: 1px solid var(--line); color: var(--blue); }
+        .hub-chip-reload svg { width: 16px; height: 16px; }
+        .hub-dot { width: 11px; height: 11px; border-radius: 50%; background: #8fa3c4; flex-shrink: 0; }
+        .hub-chip[data-state="ok"] { border-color: #6fb487; background: #eaf6ee; } .hub-chip[data-state="ok"] .hub-dot { background: #1f8a4c; }
+        .hub-chip[data-state="backup"] { border-color: #e0c25a; background: #fff7d6; } .hub-chip[data-state="backup"] .hub-dot { background: #c98a00; }
+
+        @media (min-width: 1024px) and (min-height: 540px) {
+            body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+            .app-header { min-height: 0; padding: 6px 16px; border-bottom-width: 3px; flex-shrink: 0; }
+            .brand { font-size: 18px; gap: 10px; } .brand small { font-size: 11px; }
+            .brand-image { width: 34px; height: 34px; }
+            .header-note { display: none; }
+            .header-update, .header-install { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+            .app-footer, .export-note, .scope-status-line { display: none; }
+            .update-banner { padding: 6px 16px; font-size: 13px; flex-shrink: 0; }
+
+            .app-main { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px; }
+            .work-layout { flex: 1 1 0; min-height: 0; margin: 0; gap: 12px; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+
+            /* Cột trái: tự cuộn, khung xuất file luôn nằm ở đáy */
+            .function-sidebar { position: static; max-height: none; height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 0 0; scrollbar-width: thin; }
+            .function-sidebar > * { margin: 0; flex-shrink: 0; }
+            .import-panel { border-width: 1.5px; border-top-width: 4px; box-shadow: none; }
+            .import-panel-heading { padding: 6px 12px; } .import-panel-heading p, .drop-hint, .import-note, .title-hint, .import-single-label { display: none; }
+            .import-panel-heading h2, .context-heading, .export-panel h2, .scope-panel h2 { font-size: 15px; }
+            .import-actions { padding: 8px; gap: 7px; }
+            .mode-import-both.drop-zone { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 6px; min-height: 54px; padding: 8px 13px; text-align: left; outline-width: 2px; outline-offset: -6px; }
+            .mode-import-both.drop-zone > svg { width: 26px; height: 26px; grid-row: 1 / 3; }
+            .mode-import-both.drop-zone .drop-title { font-size: 14px; grid-column: 2; grid-row: 1; }
+            .mode-import-both.drop-zone .drop-sub { display: none; }
+            .mode-import-both.drop-zone:not(.is-active) > small { display: none; } .mode-import-both.drop-zone > small { grid-column: 2; grid-row: 2; margin: 0; font-size: 11.5px; line-height: 1.35; }
+            .mode-import-both.drop-zone .drop-cta { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 7px 11px; }
+            .mode-import-both.drop-zone .drop-cta span { font-size: 13px; } .mode-import-both.drop-zone .drop-cta svg { display: none; }
+            .import-checklist { grid-template-columns: 1fr 1fr; gap: 6px; } .import-checklist:not(:has(.is-done)) { display: none; }
+            .import-checklist li { padding: 5px 7px; gap: 6px; border-radius: 8px; }
+            .import-checklist .chk-mark { width: 18px; height: 18px; font-size: 11px; }
+            .import-checklist strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .import-checklist small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .import-single { gap: 6px; padding: 0; }
+            .mode-import-compact { min-height: 36px; padding: 4px 8px; } .mode-import-compact > span { font-size: 13px; } .mode-import-compact.is-active > small { display: none; }
+            .student-import-feedback { margin: 0 8px 8px; padding: 6px 10px; font-size: 12px; max-height: 84px; overflow-y: auto; }
+
+            .context-panel { padding: 8px 10px; gap: 7px 8px; }
+            .context-heading { padding-bottom: 4px; }
+            .file-summary { flex-wrap: nowrap; } .file-summary .field-caption { display: none; } .file-summary .file-name { flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .file-summary .muted-badge { font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+            .field > label, .field-title { font-size: 12px; margin-bottom: 2px; }
+            .function-sidebar .field select { min-height: 36px; padding: 4px 8px; font-size: 13.5px; }
+            .style-field { grid-column: 1 / -1; }
+            .title-field { display: flex; align-items: center; gap: 10px; } .title-field .field-title { margin: 0; white-space: nowrap; } .title-choice { flex: 1; gap: 6px; }
+            .title-choice label { min-height: 34px; padding: 3px 8px; font-size: 14px; }
+
+            .scope-panel { padding: 8px 10px; } .scope-panel h2 { margin-bottom: 5px; } .scope-summary { display: none; }
+            .scope-panel .scope-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+            .scope-panel .scope-options > label { min-height: 36px; padding: 4px 8px; gap: 6px; font-size: 12.5px; line-height: 1.3; }
+            .scope-panel input[type=radio] { width: 15px; height: 15px; }
+
+            .function-sidebar .export-panel { order: 9; position: sticky; bottom: 0; margin-top: auto; padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border: 1.5px solid var(--blue); box-shadow: 0 -8px 16px rgba(20, 48, 107, .12); }
+            .export-panel h2 { display: none; }
+            .export-panel #btnUpdateComments, .export-panel .draft-box { grid-column: 1 / -1; }
+            .export-panel #btnUpdateComments, .export-panel #primaryExport, .export-panel > .button-secondary, .export-panel > #btnGenerateWithGeminiAI { margin: 0; min-height: 38px; padding: 5px 8px; font-size: 13.5px; }
+            .export-panel #btnUpdateComments { font-size: 15px; } .export-panel #primaryExport, .export-panel > .button-secondary { font-size: 12.5px; white-space: nowrap; } .export-panel #primaryExport svg, .export-panel > .button-secondary svg { display: none; }
+            .export-panel > #btnGenerateWithGeminiAI { grid-column: 1 / -1; }
+            .draft-box { margin: 0; padding-top: 5px; } .draft-status { font-size: 11.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+            .draft-clear { min-height: 26px; padding: 2px 6px; font-size: 12px; white-space: nowrap; }
+            .support-tools > summary { padding: 8px 12px; font-size: 13.5px; } .support-tools > summary > span { display: none; }
+            .resources { padding: 8px; gap: 6px; } .resources .button-secondary, .settings-menu > summary { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+            .sidebar-settings .header-links { flex-direction: row; gap: 6px; } .sidebar-settings .button-quiet { flex: 1; min-height: 34px; padding: 4px 6px; font-size: 12px; }
+
+            /* Khung bên phải: bảng chiếm hết phần còn lại và tự cuộn */
+            .work-content { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+            .ppct-feedback { margin: 0; padding: 6px 12px; max-height: 70px; overflow-y: auto; flex-shrink: 0; }
+            .workspace { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; box-shadow: none; }
+            .workspace > * { flex-shrink: 0; }
+            .workspace-heading { padding: 7px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
+            .workspace-actions { gap: 6px; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 36px; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
+            .table-toolbar { padding: 6px 14px; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); }
+            .table-toolbar .field { display: flex; align-items: center; gap: 8px; max-width: 460px; } .table-toolbar .field > label { margin: 0; white-space: nowrap; }
+            .table-toolbar .field select, .table-toolbar .field input { min-height: 34px; padding: 4px 10px; font-size: 14px; }
+            .contextual-tools { grid-template-columns: 1fr 1fr; } .contextual-tools > details + details { border-top: 0; border-left: 1px solid var(--line); }
+            .ppct-context, .keyword-tools { padding: 5px 14px; min-width: 0; } .ppct-context[open], .keyword-tools[open] { max-height: 128px; overflow-y: auto; }
+            .ppct-context > summary, .keyword-tools > summary { font-size: 13px; }
+            .student-table-scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+            .student-table-scroll table { min-width: 680px; }
+            .student-table-scroll th { padding: 7px 10px; font-size: 13px; vertical-align: middle; } .student-table-scroll th div + div { display: none; }
+            .student-table-scroll th:nth-child(1) { width: 46px; } .student-table-scroll th:nth-child(2) { width: 150px; } .student-table-scroll th:nth-child(3) { width: 192px; } .student-table-scroll td select { font-size: 12.5px; padding: 6px 2px; min-height: 38px; }
+            .student-table-scroll th:nth-child(4) { width: 164px; } .student-table-scroll th:nth-child(6) { width: 62px; }
+            .student-table-scroll td { padding: 8px 9px; } .student-table-scroll td:first-child { padding-top: 14px; }
+            .student-table-scroll td textarea { min-height: 78px; padding: 7px 9px; font-size: 14.5px !important; line-height: 1.5; }
+            .empty-students { padding: 28px 18px !important; }
+            .workspace-bottom { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: var(--marker-soft); border-top: 2px solid var(--blue); }
+            .workspace-bottom .table-footer { flex: 1; min-width: 0; padding: 0; background: transparent; border: 0; }
+            .workspace-bottom .footer-stats { font-size: 12.5px; gap: 2px 12px; }
+            .workspace-bottom .button-quiet { min-height: 34px; padding: 4px 8px; font-size: 13px; white-space: nowrap; }
+            .workspace-bottom .export-bar { padding: 0; background: transparent; border: 0; } .workspace-bottom .export-bar > div { display: none; }
+            .workspace-bottom .export-bar .button-primary { min-width: 0; min-height: 38px; padding: 5px 14px; font-size: 14px; white-space: nowrap; }
+        }
+        @media (min-width: 1024px) and (min-height: 540px) {
+            #toastBox { top: 58px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); }
+        }
+        /* Laptop thấp: rút thêm để ô Lớp, Kỳ đánh giá luôn thấy ngay */
+        @media (min-width: 1024px) and (min-height: 540px) and (max-height: 760px) {
+            .import-panel-heading, .context-heading { display: none; }
+            .function-sidebar { gap: 6px; }
+            .context-panel { gap: 5px 8px; }
+        }
+        @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 540px) {
+            .work-layout { grid-template-columns: 282px minmax(0, 1fr); }
+            #workspaceModeLabel { display: none; }
+            .student-table-scroll th:nth-child(2) { width: 112px; } .student-table-scroll th:nth-child(3) { width: 184px; } .student-table-scroll td select { font-size: 12px; } .student-table-scroll th:nth-child(4) { width: 112px; }
+        }
+        @media (max-width: 760px) {
+            .top-strip { flex-wrap: wrap; gap: 8px; }
+            .top-strip .mode-status-panel { flex: 1 1 100%; justify-content: space-between; }
+            .top-strip .student-source-label { flex: 1 1 100%; order: 3; }
+            .hub-chip { flex: 1 1 100%; } .hub-chip-main { flex: 1; } .hub-chip button { min-height: 42px; }
+        }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -482,7 +601,7 @@
     <!-- HEADER: THƯƠNG HIỆU THAYKHAIEDU Ở GÓC TRÊN BÊN TRÁI (3D ROYAL CLASSIC)     -->
     <!-- ========================================================================= -->
 <header class="app-header">
-  <a class="brand" href="#main-content"><img class="brand-image" src="icons/icon-192.png" alt="" width="38" height="38"><span>ThayKhaiEdu<small>Trợ lý nhận xét tiểu học</small></span></a>
+  <a class="brand" href="#main-content"><img class="brand-image" src="icons/icon-192.png" alt="" width="38" height="38"><span>ThayKhaiEdu<small>Nhận xét học sinh tiểu học</small></span></a>
   
 <div class="header-right"><span class="header-note">Công cụ nhận xét học sinh · Thông tư 27</span><button type="button" id="btnInstallApp" class="header-install" onclick="installApp()"><i data-lucide="download" aria-hidden="true"></i>Tải app về màn hình</button><button type="button" id="btnUpdateApp" class="header-update" onclick="onUpdateAppClick()" title="Kiểm tra và cập nhật phiên bản mới nhất của ứng dụng" aria-label="Cập nhật bản mới"><i data-lucide="refresh-cw" aria-hidden="true"></i><span id="btnUpdateAppLabel">Cập nhật bản mới</span></button></div></header>
 <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite"><span><strong>Có bản mới của ThayKhaiEdu.</strong> Công việc đang làm được lưu tự động và sẽ mở lại sau khi cập nhật.</span><span class="update-banner-actions"><button type="button" class="button-primary" onclick="applyAppUpdate()">Cập nhật bản mới</button><button type="button" class="button-secondary" onclick="dismissUpdateBanner()">Để sau</button></span></div>
@@ -490,21 +609,20 @@
   <div class="page-heading"><svg class="title-ornament" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M10 78C40 78 25 25 72 18M20 70C8 50 18 32 35 28M38 49C55 48 69 35 68 21M38 49C20 45 24 22 40 15M58 29C47 12 64 4 77 8M21 71C43 73 55 62 57 49" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M70 68l4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="currentColor" opacity=".45"/></svg><svg class="title-ornament title-ornament-right" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M10 78C40 78 25 25 72 18M20 70C8 50 18 32 35 28M38 49C55 48 69 35 68 21M38 49C20 45 24 22 40 15M58 29C47 12 64 4 77 8M21 71C43 73 55 62 57 49" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M70 68l4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="currentColor" opacity=".45"/></svg>
     <div class="title-copy"><p class="eyebrow">Đồng hành cùng giáo viên tiểu học</p><h1>Nhận xét học sinh</h1><p class="page-description">Tải danh sách, kiểm tra từng em và xuất file Excel.</p></div>
   </div>
-  <section id="modeStatusPanel" class="mode-status-panel" aria-live="polite">
-    <span class="mode-status-caption">Đang làm việc với</span><strong id="activeModeTitle">NHẬN XÉT MÔN HỌC</strong><span id="activeModeDescription">Mức đánh giá: T / H / C</span>
-  </section>
-  <div id="hubBar" class="hub-bar" data-state="loading">
-    <span class="hub-dot" aria-hidden="true"></span>
-    <div class="hub-bar-text"><strong>Kho PPCT Hub</strong><span data-hub-status role="status">Đang tải PPCT Hub…</span><small id="hubCoverage"></small></div>
-    <div class="hub-bar-actions"><button type="button" onclick="openModal('modalPPCT')">Xem bài đã lấy</button><button type="button" onclick="refreshHub(null, true)">Tải lại</button></div>
+  <div class="top-strip">
+    <section id="modeStatusPanel" class="mode-status-panel" aria-live="polite">
+      <span class="mode-status-caption">Đang làm việc với</span><strong id="activeModeTitle">NHẬN XÉT MÔN HỌC</strong><span id="activeModeDescription">Mức đánh giá: T / H / C</span>
+    </section>
+    <p id="studentSourceLabel" class="student-source-label" role="status"></p>
+    <div id="hubBar" class="hub-chip" data-state="loading">
+      <button type="button" id="hubChipMain" class="hub-chip-main" onclick="openModal('modalPPCT')"><span class="hub-dot" aria-hidden="true"></span><span id="hubShort">Đang tải PPCT Hub…</span></button>
+      <button type="button" class="hub-chip-reload" onclick="refreshHub(null, true)" title="Tải lại từ PPCT Hub" aria-label="Tải lại từ PPCT Hub"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+    </div>
   </div>
-  
-  
-  
 <div class="work-layout"><aside id="functionSidebar" class="function-sidebar" aria-label="Chức năng nhận xét"><section class="import-panel" aria-labelledby="importPanelTitle">
     <div class="import-panel-heading"><h2 id="importPanelTitle">1. Nạp file nhận xét</h2><p>Bước đầu tiên: đưa file Excel vào app</p></div>
     <div class="import-actions">
-      <button type="button" id="primaryUploadBoth" class="mode-import-button mode-import-both drop-zone" onclick="openBothFilePicker()" aria-describedby="dropHint"><i data-lucide="upload-cloud" aria-hidden="true"></i><span id="dropTitle" class="drop-title">Nạp cùng lúc 2 file</span><span class="drop-sub">File môn học và file năng lực – phẩm chất</span><span class="drop-cta"><i data-lucide="folder-open" aria-hidden="true"></i><span id="dropCtaLabel">Chọn file</span></span><small id="bothModeState">Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai</small></button>
+      <button type="button" id="primaryUploadBoth" class="mode-import-button mode-import-both drop-zone" onclick="openBothFilePicker()" aria-describedby="dropHint" title="Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai. Hoặc kéo thả file vào đây."><i data-lucide="upload-cloud" aria-hidden="true"></i><span id="dropTitle" class="drop-title">Nạp cùng lúc 2 file</span><span class="drop-sub">File môn học và file năng lực – phẩm chất</span><span class="drop-cta"><i data-lucide="folder-open" aria-hidden="true"></i><span id="dropCtaLabel">Chọn file</span></span><small id="bothModeState">Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai</small></button>
       <input type="file" id="excelUploadBoth" accept=".xlsx,.xls" multiple class="hidden" onchange="handleBothUpload(event)" onclick="this.value=null">
       <p id="dropHint" class="drop-hint">Hoặc kéo thả file Excel vào khung trên. App tự nhận file nào là môn học, file nào là năng lực – phẩm chất, rồi ghép học sinh theo mã.</p>
       <ul class="import-checklist" aria-label="File đã nạp">
@@ -557,7 +675,7 @@
                             </div><p id="scopeSummary" class="scope-summary"></p></section><section class="export-panel"><h2>3. Viết nhận xét và xuất file</h2><button type="button" id="btnUpdateComments" class="button-accent" onclick="updateAndWriteComments()"><i data-lucide="wand-sparkles" aria-hidden="true"></i>Cập nhật và viết nhận xét</button><button type="button" id="primaryExport" class="button-primary" onclick="exportExcelFile()"><i data-lucide="download" aria-hidden="true"></i><span id="exportModeLabel">Xuất Excel môn học</span></button><button type="button"  class="button-secondary" onclick="regenerateAllComments(true)"><i data-lucide="refresh-cw" aria-hidden="true"></i>Đổi câu toàn lớp</button><button type="button" id="btnGenerateWithGeminiAI" onclick="generateAllWithGeminiAI()" class="hidden btn-3d-teal px-3.5 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-1.5 border-[#ffe27a]">
                                 <i data-lucide="sparkles" class="w-4 h-4 text-[#ffe27a]"></i>
                                 <span>Viết bằng Gemini AI</span>
-                            </button><div class="draft-box"><p id="draftStatus" class="draft-status" role="status" aria-live="polite">Chưa có bản lưu. Khi nhập file, app tự lưu để thầy/cô làm tiếp lần sau.</p><button type="button" id="btnClearDraft" class="button-quiet draft-clear" onclick="clearAllWork()" title="Xóa bản lưu và dữ liệu học sinh đang mở"><i data-lucide="trash-2" aria-hidden="true"></i>Xóa bản lưu</button></div></section><details id="supportTools" open class="support-tools"><summary>Học liệu và thiết lập bổ trợ <span>Ngân hàng mẫu câu · PPCT · tùy chọn nâng cao</span></summary><section class="resources" aria-label="Học liệu bổ trợ">
+                            </button><div class="draft-box"><p id="draftStatus" class="draft-status" role="status" aria-live="polite">Chưa có bản lưu. Khi nhập file, app tự lưu để thầy/cô làm tiếp lần sau.</p><button type="button" id="btnClearDraft" class="button-quiet draft-clear" onclick="clearAllWork()" title="Xóa bản lưu và dữ liệu học sinh đang mở"><i data-lucide="trash-2" aria-hidden="true"></i>Xóa bản lưu</button></div></section><details id="supportTools" class="support-tools"><summary>Học liệu và thiết lập bổ trợ <span>Ngân hàng mẫu câu · PPCT · tùy chọn nâng cao</span></summary><section class="resources" aria-label="Học liệu bổ trợ">
     <span class="resource-label">CHỨC NĂNG BỔ TRỢ</span><button type="button"  class="button-secondary" onclick="openModal('modalBank')"><i data-lucide="book-open" aria-hidden="true"></i>Ngân hàng mẫu câu <span id="customBankBadge" class="hidden muted-badge"></span></button><button type="button"  class="button-secondary" onclick="openModal('modalPPCT')"><i data-lucide="calendar-range" aria-hidden="true"></i>Phân phối chương trình <span id="ppctActiveBadge" class="muted-badge">Đang bật</span></button>
     <details id="workflowSettings" class="settings-menu"><summary>Thiết lập nhận xét</summary><div class="settings-content">
       
@@ -582,7 +700,7 @@
     </div></details>
   </section>
   </details><div class="sidebar-settings"><nav aria-label="Thông tin và thiết lập" class="header-links"><button type="button"  class="button-quiet" onclick="openModal('modalTT27Rules')">Quy tắc TT27</button><button type="button"  class="button-quiet" onclick="openModal('modalAIKey')"><span id="aiModeBadgeHeader">Chế độ: Miễn phí 100%</span></button></nav></div></aside><div class="work-content">  <p id="ppctUploadFeedback" class="hidden" role="status" aria-live="polite"></p>
-  <p id="studentSourceLabel" class="student-source-label" role="status"></p><p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
+  <p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
     <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnSuggestScore" class="button-secondary hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
     <div class="table-toolbar"><div class="field subject-field"><label for="activePreviewTarget">Xem bảng của môn / nhóm</label><select id="activePreviewTarget" onchange="renderStudentTable()" class="input-vintage rounded-xl px-4 py-2 text-base font-extrabold text-[#1d3f8f] cursor-pointer min-w-[240px]">
                                 <!-- Tự động điền các Sheet môn học hoặc NLPC -->
@@ -612,7 +730,7 @@
                                         <div id="tableLevelColumnSub" class="text-xs font-medium text-[#c9d9f5] normal-case">Môn học: T / H / C</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[260px]">
-                                        <div>Từ Khóa Thực Tế (Tùy Chọn)</div>
+                                        <div>Từ khóa (tùy chọn)</div>
                                         <div class="text-xs font-medium text-[#c9d9f5] normal-case">Bỏ trống máy tự viết theo PPCT</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[390px]">
@@ -627,8 +745,8 @@
                             </tbody>
                         </table>
                     </div>
-    <div class="table-footer"><div class="footer-stats"><span id="statTotalStudents"></span><span id="statTotalSubjects"></span><span id="statPPCTStatus"></span></div><button type="button"  class="button-quiet" onclick="downloadSampleTemplate(currentFileMode)">Tải file Excel mẫu trắng</button></div>
-    <div class="export-bar"><div><strong id="exportAllTitle">Xuất file tất cả các môn học</strong><span id="exportAllHint">Xuất đủ các môn theo đúng mẫu file đã nhập.</span></div><button type="button" id="btnExportAll" class="button-primary" onclick="exportExcelFile({ all: true })"><i data-lucide="download" aria-hidden="true"></i><span id="exportAllLabel">Xuất Excel tất cả các môn học</span></button></div>
+    <div class="workspace-bottom"><div class="table-footer"><div class="footer-stats"><span id="statTotalStudents"></span><span id="statTotalSubjects"></span><span id="statPPCTStatus"></span></div><button type="button"  class="button-quiet" onclick="downloadSampleTemplate(currentFileMode)">Tải file Excel mẫu trắng</button></div>
+    <div class="export-bar"><div><strong id="exportAllTitle">Xuất file tất cả các môn học</strong><span id="exportAllHint">Xuất đủ các môn theo đúng mẫu file đã nhập.</span></div><button type="button" id="btnExportAll" class="button-primary" onclick="exportExcelFile({ all: true })"><i data-lucide="download" aria-hidden="true"></i><span id="exportAllLabel">Xuất Excel tất cả các môn học</span></button></div></div>
   </section>
   <p class="export-note">Tệp xuất: <span id="footerFileNamePreview"></span> · Phông Times New Roman, cỡ 11.</p>
 </div></div></main>
@@ -1802,7 +1920,12 @@
             const period = document.getElementById("periodSelect").value;
             const co = window.PPCTHub ? PPCT_SUBJECT_KEYS.filter(m => PPCTHub.dong(grade, period, m).length) : [];
             const ten = { "Tiếng việt": "Tiếng Việt", "TH-CN (Công nghệ)": "Công nghệ", "Lịch sử và Địa lý": "Lịch sử và Địa lí" };
-            document.getElementById("hubCoverage").textContent = co.length ? `Có bài của ${co.length} môn: ${co.map(m => ten[m] || m).join(", ")}.` : "";
+const monText = co.length ? `Có bài của ${co.length} môn: ${co.map(m => ten[m] || m).join(", ")}.` : "Kho chưa có bài cho lớp và kì này.";
+            document.getElementById("hubShort").textContent = message ? "Đang tải PPCT Hub…"
+                : st && st.nguon === "truc_tiep" ? `PPCT Hub · Lớp ${grade} · ${co.length} môn` : `PPCT Hub: bản dự phòng · Lớp ${grade}`;
+            const chip = document.getElementById("hubChipMain");
+            chip.title = `${text}. ${monText} Bấm để xem bài đã lấy.`;
+            chip.setAttribute("aria-label", chip.title);
         }
 
         // Tải PPCT mới nhất của một lớp. Không tự viết lại nhận xét, vì thầy/cô có thể đã sửa tay.

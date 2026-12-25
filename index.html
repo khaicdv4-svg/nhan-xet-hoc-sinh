@@ -7,7 +7,17 @@
     <link rel="icon" href="icons/app.ico" sizes="any">
     <link rel="icon" type="image/png" href="icons/icon-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
-    <link rel="manifest" href="manifest.webmanifest">
+    <!-- use-credentials: bản xem thử trên Vercel cần đăng nhập, thiếu dòng này trình duyệt không cho cài -->
+    <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+    <script>
+        // Bắt lời mời cài đặt từ sớm nhất để nút "Tải app" bấm là hiện hộp cài ngay
+        window.installPrompt = null;
+        window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            window.installPrompt = event;
+            window.dispatchEvent(new Event("install-ready"));
+        });
+    </script>
     <title>ThayKhaiEdu - Hệ thống Trợ lý Nhận xét Học sinh Tiểu học TT27</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -992,7 +1002,7 @@
         <div class="card-3d max-w-lg w-full overflow-hidden">
             <div class="card-3d-header px-6 py-4"><h3 id="installTitle" class="font-bold text-xl text-[#fff1a8]">Tải app về màn hình</h3></div>
             <div class="p-6 bg-[#fbfcff]"><ol id="installSteps" class="install-steps"></ol><p id="installNote" class="text-sm mt-3 text-[#44546f]"></p></div>
-            <div class="p-4 bg-[#edf2fa] flex justify-end"><button type="button" onclick="closeModal('modalInstall')" class="btn-3d-teal px-6 py-2.5 rounded-xl font-bold text-base">Đã hiểu</button></div>
+            <div class="p-4 bg-[#edf2fa] flex justify-end gap-3"><a id="installOpenChrome" class="hidden btn-3d-gold px-5 py-2.5 rounded-xl font-bold text-base" href="#">Mở bằng Chrome để cài</a><button type="button" onclick="closeModal('modalInstall')" class="btn-3d-teal px-6 py-2.5 rounded-xl font-bold text-base">Đã hiểu</button></div>
         </div>
     </div>
 
@@ -3317,16 +3327,24 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             setPPCTImportFeedback("Đã tải khung JSON theo lớp/kỳ/môn đang chọn. Điền topics bằng nội dung PPCT thật; khung mẫu không chứa sẵn bài học.");
         }
 
-        let deferredInstallPrompt = null;
-        window.addEventListener("beforeinstallprompt", event => {
-            event.preventDefault();
-            deferredInstallPrompt = event;
-        });
+        let appAlreadyInstalled = false;
         window.addEventListener("appinstalled", () => {
-            deferredInstallPrompt = null;
+            window.installPrompt = null;
             document.getElementById("btnInstallApp").classList.add("hidden");
-            showToast("Đã thêm app vào màn hình.");
+            closeModal("modalInstall");
+            showToast("Đã cài app. Mở app từ biểu tượng trên màn hình.");
         });
+        if (navigator.getInstalledRelatedApps) {
+            navigator.getInstalledRelatedApps().then(apps => { appAlreadyInstalled = apps.length > 0; }).catch(() => { /* trình duyệt không hỗ trợ */ });
+        }
+
+        function waitForInstallPrompt(ms) {
+            if (window.installPrompt) return Promise.resolve(window.installPrompt);
+            return new Promise(resolve => {
+                const timer = setTimeout(() => resolve(null), ms);
+                window.addEventListener("install-ready", () => { clearTimeout(timer); resolve(window.installPrompt); }, { once: true });
+            });
+        }
 
         // Mở từ biểu tượng trên màn hình rồi thì không cần nút tải nữa
         function isRunningAsApp() {
@@ -3338,20 +3356,35 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
             if (isIOS) return { steps: ["Bấm nút Chia sẻ (ô vuông có mũi tên đi lên) của trình duyệt.", "Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen).", "Bấm “Thêm”. Biểu tượng app sẽ hiện ngoài màn hình."], note: "Nếu không thấy mục này, hãy mở trang bằng Safari." };
             if (/Android/i.test(ua)) return { steps: ["Bấm nút ⋮ ở góc trên bên phải trình duyệt.", "Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.", "Bấm “Cài đặt”. Biểu tượng app sẽ hiện ngoài màn hình."], note: "Nếu đang mở trong Zalo hoặc Facebook, hãy mở lại trang bằng Chrome." };
-            return { steps: ["Mở trang này bằng Chrome hoặc Edge.", "Chrome: bấm ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng. Edge: bấm ⋯ → Ứng dụng → Cài đặt trang web này dưới dạng ứng dụng.", "Bấm “Cài đặt”, rồi chọn tạo lối tắt trên màn hình nếu trình duyệt hỏi."], note: "Nếu đã cài rồi, trình duyệt sẽ hiện mục “Mở trong ứng dụng”." };
+            return { steps: ["Mở trang này bằng Chrome hoặc Edge.", "Chrome: bấm ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng. Edge: bấm ⋯ → Ứng dụng → Cài đặt trang web này dưới dạng ứng dụng.", "Bấm “Cài đặt”, rồi chọn tạo lối tắt trên màn hình nếu trình duyệt hỏi."], note: "Nếu máy đã cài app rồi, trình duyệt không hiện hộp cài nữa; thầy/cô mở app từ biểu tượng trên màn hình." };
         }
 
+        // Bấm là cài: hộp cài của trình duyệt hiện ngay. Chỉ hiện hướng dẫn khi trình duyệt không cho cài bằng nút (iPhone).
         async function installApp() {
-            if (deferredInstallPrompt) {
-                const prompt = deferredInstallPrompt;
-                deferredInstallPrompt = null;
-                await prompt.prompt();
-                await prompt.userChoice;
+            const ua = navigator.userAgent;
+            const canPrompt = "onbeforeinstallprompt" in window;
+            let prompt = window.installPrompt;
+            if (!prompt && canPrompt && !appAlreadyInstalled) prompt = await waitForInstallPrompt(1500);
+            if (prompt) {
+                window.installPrompt = null;
+                try {
+                    await prompt.prompt();
+                    await prompt.userChoice;
+                    return;
+                } catch (_) { /* lời mời đã hết hạn: chuyển sang hướng dẫn */ }
+            }
+            if (appAlreadyInstalled) {
+                showToast("Máy này đã cài app rồi. Mở app từ biểu tượng Nhận xét HS trên màn hình.");
                 return;
             }
             const guide = installGuide();
             document.getElementById("installSteps").innerHTML = guide.steps.map(x => `<li>${escapeHtml(x)}</li>`).join("");
             document.getElementById("installNote").textContent = guide.note;
+            // Zalo, Facebook trên Android không cho cài: mở thẳng sang Chrome
+            const openChrome = document.getElementById("installOpenChrome");
+            const inApp = /Android/i.test(ua) && /Zalo|FBAN|FBAV|FB_IAB|Instagram/i.test(ua);
+            openChrome.classList.toggle("hidden", !inApp);
+            if (inApp) openChrome.href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
             openModal("modalInstall");
         }
 

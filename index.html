@@ -471,6 +471,30 @@
             .header-note { display: none; }
             .student-table-scroll { max-height: 520px; }
         }
+        .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .class-level-button { padding: 4px 9px; border-radius: 6px; background: var(--marker); color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+        .class-level-button:hover:not(:disabled) { background: #ffd84d; }
+        .class-level-body { display: grid; gap: 12px; overflow-y: auto; }
+        .class-level-subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; padding: 8px; border: 1.5px dashed var(--line-strong); border-radius: 8px; }
+        .class-level-subjects.hidden { display: none; }
+        .class-level-body .class-level-subjects label { min-height: 38px; padding: 5px 10px; font-size: 14px; background: #fff; }
+        .class-level-foot { flex-shrink: 0; padding: 12px 20px 14px; background: var(--tint); border-top: 1px solid var(--line); }
+        .class-level-body fieldset { grid-template-columns: 1fr 1fr; } .class-level-subjects { grid-column: 1 / -1; }
+        @media (max-width: 560px) { .class-level-body fieldset { grid-template-columns: 1fr; } }
+        .class-level-body legend, .class-level-ask { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--blue); }
+        .class-level-body fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+        .class-level-body label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--tint-2); font-size: 15px; font-weight: 600; cursor: pointer; }
+        .class-level-body label.hidden { display: none; }
+        .class-level-body label:has(input:checked) { border-color: var(--blue); background: var(--tint); }
+        .class-level-body label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+        .class-level-body input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--blue); }
+        .class-level-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .class-level-choices button { min-height: 58px; padding: 8px 6px; border: 2px solid; border-radius: 10px; font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+        .class-level-choices button:hover:not(:disabled) { filter: brightness(.96); }
+        .class-level-choices [data-level="T"] { background: #d9f7e8; border-color: #1f7a4d; } .class-level-choices [data-level="H"], .class-level-choices [data-level="Đ"] { background: #fff3cf; border-color: #b8791a; } .class-level-choices [data-level="C"] { background: #fde6e3; border-color: #b3302a; }
+        .class-level-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+        .toast-undo { margin-left: 6px; padding: 6px 12px; border-radius: 8px; background: var(--marker); color: var(--ink); font-size: 14px; font-weight: 800; white-space: nowrap; }
+
         /* ---------- Bố cục gọn: dải mỏng phía trên, mọi thứ vừa một màn hình ---------- */
         .page-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
         .app-main { position: relative; }
@@ -555,10 +579,11 @@
             .ppct-feedback { margin: 0; padding: 6px 12px; max-height: 70px; overflow-y: auto; flex-shrink: 0; }
             .workspace { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; box-shadow: none; }
             .workspace > * { flex-shrink: 0; }
-            .workspace-heading { padding: 7px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
-            .workspace-actions { gap: 6px; }
-            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 36px; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
-            .table-toolbar { padding: 6px 14px; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); }
+            .workspace-heading { padding: 8px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
+            .workspace-actions { gap: 10px; flex-wrap: nowrap; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 44px; padding: 8px 18px; font-size: 15px; white-space: nowrap; border-radius: 10px; }
+            .suggest-button { min-height: 34px; padding: 4px 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+            .table-toolbar { padding: 6px 14px; display: flex; align-items: center; gap: 12px; } .table-toolbar .subject-field { flex: 0 1 420px; } .table-toolbar .search-field { flex: 0 1 300px; margin-left: auto; }
             .table-toolbar .field { display: flex; align-items: center; gap: 8px; max-width: 460px; } .table-toolbar .field > label { margin: 0; white-space: nowrap; }
             .table-toolbar .field select, .table-toolbar .field input { min-height: 34px; padding: 4px 10px; font-size: 14px; }
             .contextual-tools { grid-template-columns: 1fr 1fr; } .contextual-tools > details + details { border-top: 0; border-left: 1px solid var(--line); }
@@ -569,8 +594,8 @@
             .student-table-scroll th { padding: 7px 10px; font-size: 13px; vertical-align: middle; } .student-table-scroll th div + div { display: none; }
             .student-table-scroll th:nth-child(1) { width: 46px; } .student-table-scroll th:nth-child(2) { width: 150px; } .student-table-scroll th:nth-child(3) { width: 192px; } .student-table-scroll td select { font-size: 12.5px; padding: 6px 2px; min-height: 38px; }
             .student-table-scroll th:nth-child(4) { width: 164px; } .student-table-scroll th:nth-child(6) { width: 62px; }
-            .student-table-scroll td { padding: 8px 9px; } .student-table-scroll td:first-child { padding-top: 14px; }
-            .student-table-scroll td textarea { min-height: 78px; padding: 7px 9px; font-size: 14.5px !important; line-height: 1.5; }
+            .student-table-scroll td { padding: 6px 9px; vertical-align: middle; } .student-table-scroll td:first-child { padding-top: 6px; } .student-table-scroll td:nth-child(2) > div:first-child { line-height: 1.35; } .student-table-scroll td input { min-height: 38px; padding: 6px 10px; } .student-table-scroll td button { min-height: 38px; min-width: 40px; padding: 6px; }
+            .student-table-scroll td textarea { min-height: 58px; field-sizing: content; padding: 6px 9px; font-size: 14.5px !important; line-height: 1.5; }
             .empty-students { padding: 28px 18px !important; }
             .workspace-bottom { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: var(--marker-soft); border-top: 2px solid var(--blue); }
             .workspace-bottom .table-footer { flex: 1; min-width: 0; padding: 0; background: transparent; border: 0; }
@@ -590,10 +615,13 @@
         }
         @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 540px) {
             .work-layout { grid-template-columns: 282px minmax(0, 1fr); }
-            #workspaceModeLabel { display: none; }
+            #workspaceModeLabel, .table-toolbar .field > label { display: none; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { padding: 8px 14px; font-size: 14px; }
             .student-table-scroll th:nth-child(2) { width: 112px; } .student-table-scroll th:nth-child(3) { width: 184px; } .student-table-scroll td select { font-size: 12px; } .student-table-scroll th:nth-child(4) { width: 112px; }
         }
+        @media (max-width: 1023px) { .suggest-button { grid-column: 1 / -1; justify-self: start; } }
         @media (max-width: 760px) {
+            .workspace-actions { display: grid; grid-template-columns: 1fr 1fr; } .workspace-actions button { justify-content: center; padding: 8px 6px !important; font-size: 14px !important; } .suggest-button { justify-self: stretch; }
             .top-strip { flex-wrap: wrap; gap: 8px; }
             .top-strip .mode-status-panel { flex: 1 1 100%; justify-content: space-between; }
             .top-strip .student-source-label { flex: 1 1 100%; order: 3; }
@@ -711,10 +739,10 @@
   </section>
   </details><div class="sidebar-settings"><nav aria-label="Thông tin và thiết lập" class="header-links"><button type="button"  class="button-quiet" onclick="openModal('modalTT27Rules')">Quy tắc TT27</button><button type="button"  class="button-quiet" onclick="openModal('modalAIKey')"><span id="aiModeBadgeHeader">Chế độ: Miễn phí 100%</span></button></nav></div></aside><div class="work-content">  <p id="ppctUploadFeedback" class="hidden" role="status" aria-live="polite"></p>
   <p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
-    <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnSuggestScore" class="button-secondary hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
+    <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
     <div class="table-toolbar"><div class="field subject-field"><label for="activePreviewTarget">Xem bảng của môn / nhóm</label><select id="activePreviewTarget" onchange="renderStudentTable()" class="input-vintage rounded-xl px-4 py-2 text-base font-extrabold text-[#1d3f8f] cursor-pointer min-w-[240px]">
                                 <!-- Tự động điền các Sheet môn học hoặc NLPC -->
-                            </select></div><div class="field search-field"><label for="searchStudentInput">Tìm học sinh</label><input type="text" id="searchStudentInput" oninput="renderStudentTable()" placeholder="Tìm tên hoặc mã học sinh..." class="w-full input-vintage pl-10 pr-4 py-2 rounded-xl text-base"></div></div>
+                            </select></div><button type="button" id="btnSuggestScore" class="button-secondary suggest-button hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><div class="field search-field"><label for="searchStudentInput">Tìm học sinh</label><input type="text" id="searchStudentInput" oninput="renderStudentTable()" placeholder="Tìm tên hoặc mã học sinh..." class="w-full input-vintage pl-10 pr-4 py-2 rounded-xl text-base"></div></div>
     <div class="contextual-tools"><details class="ppct-context"><summary>Nội dung PPCT đang áp dụng</summary><div id="activeSubjectPPCTBanner" class="px-5 py-3 bg-[#f3f7fd] border-b-2 border-[#cbd8ec] flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 text-sm sm:text-base">
                             <span class="px-2.5 py-0.5 rounded-md bg-[#b3302a] text-[#fff1a8] font-bold text-xs uppercase shrink-0">
@@ -736,11 +764,11 @@
                                     <th class="py-3.5 px-3 text-center w-14">STT</th>
                                     <th class="py-3.5 px-4 min-w-[200px]">Họ và Tên Học Sinh</th>
                                     <th class="py-3.5 px-3 w-56">
-                                        <div id="tableLevelColumnTitle">Mức Đạt Chuẩn TT27</div>
+                                        <div class="level-head"><span id="tableLevelColumnTitle">Mức đạt</span><button type="button" id="btnClassLevel" class="class-level-button" onclick="openClassLevel()" title="Chọn nhanh một mức cho cả lớp">Chọn cả lớp</button></div>
                                         <div id="tableLevelColumnSub" class="text-xs font-medium text-[#c9d9f5] normal-case">Môn học: T / H / C</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[260px]">
-                                        <div>Từ khóa (tùy chọn)</div>
+                                        <div title="Bỏ trống thì máy tự viết theo PPCT và mức đạt">Từ khóa (tùy chọn)</div>
                                         <div class="text-xs font-medium text-[#c9d9f5] normal-case">Bỏ trống máy tự viết theo PPCT</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[390px]">
@@ -998,6 +1026,28 @@
     <!-- ========================================================================= -->
     <!-- MODAL 1: KHO PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) ĐA ĐỊNH DẠNG                    -->
     <!-- ========================================================================= -->
+    <div id="modalClassLevel" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="classLevelTitle" onclick="if (event.target === this) closeModal('modalClassLevel')">
+        <div class="card-3d max-w-2xl w-full overflow-hidden flex flex-col max-h-[94vh]">
+            <div class="card-3d-header px-6 py-3 flex items-center justify-between shrink-0"><h3 id="classLevelTitle" class="font-bold text-xl text-[#fff1a8]">Chọn nhanh mức cho cả lớp</h3><button type="button" onclick="closeModal('modalClassLevel')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white" aria-label="Đóng"><i data-lucide="x" class="w-6 h-6"></i></button></div>
+            <div class="p-5 bg-[#fbfcff] class-level-body">
+                <fieldset id="classLevelScope"><legend>Áp dụng cho</legend>
+                    <label><input type="radio" name="classLevelScope" value="ALL" checked onchange="updateClassLevelInfo()"><span id="classLevelAll"></span></label>
+                    <label id="classLevelPickRow"><input type="radio" name="classLevelScope" value="PICK" onchange="updateClassLevelInfo()"><span>Tùy chọn (tích vào các môn)</span></label>
+                    <div id="classLevelSubjects" class="class-level-subjects hidden"></div>
+                </fieldset>
+                <fieldset><legend>Học sinh</legend>
+                    <label><input type="radio" name="classLevelWho" value="MISSING" onchange="updateClassLevelInfo()"><span id="classLevelMissing"></span></label>
+                    <label><input type="radio" name="classLevelWho" value="EVERY" onchange="updateClassLevelInfo()"><span id="classLevelEvery"></span></label>
+                </fieldset>
+            </div>
+            <div class="class-level-foot">
+                <p class="class-level-ask">Bấm một mức để áp dụng ngay:</p>
+                <div id="classLevelChoices" class="class-level-choices"></div>
+                <p class="class-level-note">Sau đó thầy/cô chỉ cần chỉnh lại những em có mức khác.</p>
+            </div>
+        </div>
+    </div>
+
     <div id="modalInstall" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="installTitle">
         <div class="card-3d max-w-lg w-full overflow-hidden">
             <div class="card-3d-header px-6 py-4"><h3 id="installTitle" class="font-bold text-xl text-[#fff1a8]">Tải app về màn hình</h3></div>
@@ -3984,8 +4034,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                 <tr class="hover:bg-[#f3f7fd] transition ${idx === activeStudentIdForChip ? 'bg-[#fff3b8]' : ''}" onclick="setActiveStudentRow(${idx})">
                     <td class="py-3.5 px-3 text-center font-black text-[#44546f] text-base">${st.stt}</td>
                     <td class="py-3.5 px-4">
-                        <div class="font-extrabold text-[#18233a] text-base sm:text-lg">${st.name}</div>
-                        <div class="text-xs sm:text-sm text-[#44546f] font-bold">Mã: ${st.code || '---'} • NS: ${st.dob || '---'}</div>
+                        <div class="font-extrabold text-[#18233a] text-base sm:text-lg" title="Mã: ${escapeHtml(st.code || '---')} • Ngày sinh: ${escapeHtml(st.dob || '---')}">${st.name}</div>
                     </td>
                     <td class="py-3.5 px-3">
                         <select onchange="updateStudentLevel(${idx}, this.value, '${activeTargetKey}')"
@@ -4000,9 +4049,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                             oninput="updateStudentKeywords(${idx}, this.value)"
                             placeholder="VD: chữ đẹp, tính nhanh, hay giúp bạn..."
                             class="w-full input-vintage rounded-xl px-3.5 py-2 text-sm sm:text-base">
-                        <div class="flex flex-wrap gap-1.5 mt-1.5">
-                            ${detectedTags}
-                        </div>
+                        ${detectedTags ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${detectedTags}</div>` : ""}
                     </td>
                     <td class="py-3.5 px-4">
                         <textarea rows="2"
@@ -4037,7 +4084,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
 
         function getDetectedCategoryBadges(keywordsStr) {
             if (!keywordsStr || !keywordsStr.trim()) {
-                return `<span class="text-xs text-[#44546f] font-semibold italic">Tự động viết theo PPCT & Mức độ</span>`;
+                return "";
             }
             const lower = keywordsStr.toLowerCase();
             const badges = new Set();
@@ -4060,6 +4107,105 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             return Array.from(badges).slice(0, 4).map(b =>
                 `<span class="px-2 py-0.5 rounded-md bg-[#1d3f8f] text-[#fff1a8] text-xs font-bold">→ ${b}</span>`
             ).join("");
+        }
+
+        // ---- Chọn nhanh một mức cho cả lớp ----
+        function classLevelTargets() {
+            const active = document.getElementById("activePreviewTarget").value || (availableSheetsOrTargets[0] && availableSheetsOrTargets[0].key);
+            // Năng lực – phẩm chất dùng chung một mức cho cả ba nhóm
+            if (targetMode(active) === "NLPC") return availableSheetsOrTargets.filter(t => targetMode(t.key) === "NLPC").map(t => t.key);
+            const subjects = availableSheetsOrTargets.filter(t => targetMode(t.key) === "MON_HOC").map(t => t.key);
+            if (document.querySelector('input[name="classLevelScope"]:checked').value === "ALL") return subjects;
+            const ticked = new Set(Array.from(document.querySelectorAll("#classLevelSubjects input:checked")).map(i => Number(i.value)));
+            return subjects.filter((_, i) => ticked.has(i));
+        }
+
+        // Khi mở 2 file: chỉ tính em có tên trong file tương ứng
+        function hasRowFor(st, key) {
+            return !dualSources || !!(targetMode(key) === "NLPC" ? st.rowNumberNLPC : st.rowNumberSubject);
+        }
+
+        // Từng lượt (học sinh, môn) sẽ được đổi mức
+        function classLevelPlan() {
+            const onlyMissing = document.querySelector('input[name="classLevelWho"]:checked')?.value !== "EVERY";
+            const plan = [];
+            classLevelTargets().forEach(key => studentsData.forEach(st => {
+                if (!hasRowFor(st, key)) return;
+                if (onlyMissing && VALID_LEVELS.includes(levelFor(st, key))) return;
+                plan.push({ st, key });
+            }));
+            return plan;
+        }
+
+        function updateClassLevelInfo() {
+            const picking = document.querySelector('input[name="classLevelScope"]:checked').value === "PICK";
+            document.getElementById("classLevelSubjects").classList.toggle("hidden", !picking);
+            const keys = classLevelTargets();
+            const missing = studentsData.filter(st => keys.some(k => hasRowFor(st, k) && !VALID_LEVELS.includes(levelFor(st, k)))).length;
+            const total = studentsData.filter(st => keys.some(k => hasRowFor(st, k))).length;
+            const missInput = document.querySelector('input[name="classLevelWho"][value="MISSING"]');
+            missInput.disabled = keys.length > 0 && missing === 0;
+            if (keys.length && (!missing || !document.querySelector('input[name="classLevelWho"]:checked'))) document.querySelector(`input[name="classLevelWho"][value="${missing ? "MISSING" : "EVERY"}"]`).checked = true;
+            document.getElementById("classLevelMissing").textContent = `Chỉ các em chưa có mức (${missing} em)`;
+            document.getElementById("classLevelEvery").textContent = `Tất cả ${total} em, thay cả mức đã chọn`;
+            const none = classLevelPlan().length === 0;
+            document.querySelectorAll("#classLevelChoices button").forEach(b => { b.disabled = none; });
+        }
+
+        function openClassLevel() {
+            if (!studentsData.length) {
+                showToast("Chưa có danh sách học sinh. Hãy nhập file Excel trước.");
+                return;
+            }
+            const select = document.getElementById("activePreviewTarget");
+            const nlpc = targetMode(select.value) === "NLPC";
+            const subjects = availableSheetsOrTargets.filter(t => targetMode(t.key) === "MON_HOC");
+            document.querySelector('input[name="classLevelScope"][value="ALL"]').checked = true;
+            document.querySelectorAll('input[name="classLevelWho"]').forEach(i => { i.checked = false; });
+            document.getElementById("classLevelAll").textContent = nlpc ? "Năng lực chung, năng lực đặc thù và phẩm chất" : `Tất cả ${subjects.length} môn`;
+            document.getElementById("classLevelPickRow").classList.toggle("hidden", nlpc || subjects.length < 2);
+            // Mở phần tùy chọn thì tích sẵn môn đang xem
+            document.getElementById("classLevelSubjects").innerHTML = subjects.map((t, i) => `<label><input type="checkbox" value="${i}" ${t.key === select.value ? "checked" : ""} onchange="updateClassLevelInfo()"><span>${escapeHtml(String(t.label || t.key).replace(/^Môn:\s*/, ""))}</span></label>`).join("");
+            const levels = nlpc ? [["T", "Tốt"], ["Đ", "Đạt"], ["C", "Cần cố gắng"]] : [["T", "Hoàn thành tốt"], ["H", "Hoàn thành"], ["C", "Chưa hoàn thành"]];
+            document.getElementById("classLevelChoices").innerHTML = levels.map(([code, name]) => `<button type="button" data-level="${code}" onclick="applyClassLevel('${code}')">${name}<br>(${code})</button>`).join("");
+            updateClassLevelInfo();
+            openModal("modalClassLevel");
+        }
+
+        function applyClassLevel(level) {
+            const plan = classLevelPlan();
+            if (!plan.length) return;
+            const before = Array.from(new Set(plan.map(p => p.st))).map(st => ({
+                st, level: st.level, levelNLPC: st.levelNLPC,
+                subjectLevels: st.subjectLevels ? { ...st.subjectLevels } : st.subjectLevels,
+                suggested: st.suggested ? { ...st.suggested } : st.suggested,
+                comments: { ...(st.comments || {}) }
+            }));
+            plan.forEach(({ st, key }) => {
+                if (targetMode(key) === "MON_HOC") {
+                    if (!st.subjectLevels) st.subjectLevels = {};
+                    st.subjectLevels[key] = level;
+                    if (st.suggested) delete st.suggested[key];
+                } else if (dualSources) st.levelNLPC = level;
+                else st.level = level;
+            });
+            // Chỉ viết lại lời nhận xét của những lượt vừa đổi mức
+            plan.forEach(({ st, key }) => {
+                if (!st.comments) st.comments = {};
+                st.comments[key] = buildSmartCommentForTarget(st, key, 0);
+            });
+            closeModal("modalClassLevel");
+            renderStudentTable();
+            updateFooterStats();
+            const subjectCount = new Set(plan.map(p => p.key)).size;
+            showToast(`Đã chọn mức ${level} cho ${before.length} em${targetMode(plan[0].key) === "MON_HOC" ? `, ${subjectCount} môn` : ""}.`, () => {
+                before.forEach(b => {
+                    ["level", "levelNLPC", "subjectLevels", "suggested", "comments"].forEach(k => { if (b[k] === undefined) delete b.st[k]; else b.st[k] = b[k]; });
+                });
+                renderStudentTable();
+                updateFooterStats();
+                showToast("Đã hoàn tác, mức và lời nhận xét trở lại như trước.");
+            });
         }
 
         function updateStudentLevel(idx, newLevel, targetKey) {
@@ -4859,12 +5005,21 @@ Danh sách học sinh: ${JSON.stringify(studentPayload)}`;
             }
         }
 
-        function showToast(msg) {
+        function showToast(msg, onUndo) {
             const box = document.getElementById("toastBox");
-            document.getElementById("toastMessage").innerText = msg;
+            const text = document.getElementById("toastMessage");
+            text.innerText = msg;
+            if (onUndo) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "toast-undo";
+                btn.textContent = "Hoàn tác";
+                btn.onclick = onUndo;
+                text.append(" ", btn);
+            }
             box.classList.remove("hidden");
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+            window._toastTimer = setTimeout(() => box.classList.add("hidden"), onUndo ? 12000 : 3800);
         }
     </script>
 </body>

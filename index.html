@@ -7,7 +7,17 @@
     <link rel="icon" href="icons/app.ico" sizes="any">
     <link rel="icon" type="image/png" href="icons/icon-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
-    <link rel="manifest" href="manifest.webmanifest">
+    <!-- use-credentials: bản xem thử trên Vercel cần đăng nhập, thiếu dòng này trình duyệt không cho cài -->
+    <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+    <script>
+        // Bắt lời mời cài đặt từ sớm nhất để nút "Tải app" bấm là hiện hộp cài ngay
+        window.installPrompt = null;
+        window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            window.installPrompt = event;
+            window.dispatchEvent(new Event("install-ready"));
+        });
+    </script>
     <title>ThayKhaiEdu - Hệ thống Trợ lý Nhận xét Học sinh Tiểu học TT27</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -25,6 +35,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <!-- PDF.js for reading .pdf PPCT files -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Kho PPCT Hub: bản dự phòng + phần kết nối (chỉ đọc) -->
+    <script src="ppct-hub-du-phong.js?v=20261225"></script>
+    <script src="ppct-hub.js?v=20261225"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@1.70.0/dist/umd/lucide.min.js"></script>
 
@@ -378,6 +391,16 @@
 
         .header-right { display: flex; align-items: center; gap: 14px; min-width: 0; }
         .header-update { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--blue-soft); border-radius: 8px; background: transparent; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background .15s; }
+        .header-install { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--marker); border-radius: 8px; background: var(--marker); color: var(--ink); font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .header-install:hover { filter: brightness(1.05); }
+        .header-install svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .install-steps { margin: 0; padding-left: 22px; list-style: decimal; line-height: 1.75; font-size: 16px; }
+        .install-steps li { margin-bottom: 6px; }
+        .hub-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--ink); }
+        .hub-status button { font-weight: 800; color: var(--blue); text-decoration: underline; cursor: pointer; }
+        .hub-yccd { margin-top: 10px; font-size: 14px; line-height: 1.65; }
+        .hub-yccd summary { font-weight: 800; color: var(--blue); cursor: pointer; }
+        .hub-yccd ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
         .header-update:hover { background: rgba(255, 255, 255, .14); }
         .header-update.has-update { background: var(--marker); border-color: var(--marker); color: var(--ink); }
         .header-update.is-checking svg { animation: spin 1s linear infinite; }
@@ -389,7 +412,7 @@
         .draft-status { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 0; }
         .draft-clear { flex-shrink: 0; min-height: 36px; padding: 6px 10px; font-size: 13px; color: var(--red); }
         .draft-clear:hover { background: #fdecea; color: var(--red); }
-        @media (max-width: 600px) { .header-update span { display: none; } .header-update { padding: 8px 10px; } .update-banner { padding: 10px 14px; } }
+        @media (max-width: 600px) { .header-update span { display: none; } .header-update { padding: 8px 10px; } .app-header { flex-wrap: wrap; gap: 10px; } .header-right { width: 100%; gap: 8px; } .header-install { flex: 1; justify-content: center; font-size: 15px; } .header-update { flex-shrink: 0; } .update-banner { padding: 10px 14px; } }
 
         /* ---------- Hộp thoại ---------- */
         .card-3d, .card-3d-amber { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 24px 60px rgba(20, 48, 107, .3); }
@@ -448,6 +471,134 @@
             .header-note { display: none; }
             .student-table-scroll { max-height: 520px; }
         }
+        /* ---------- Bố cục gọn: dải mỏng phía trên, mọi thứ vừa một màn hình ---------- */
+        .page-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+        .app-main { position: relative; }
+        .top-strip { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
+        .top-strip .mode-status-panel { flex-shrink: 0; flex-wrap: nowrap; gap: 10px; padding: 6px 14px; border-radius: 8px; border-left-width: 6px; }
+        .top-strip .mode-status-panel strong { font-size: 15px; white-space: nowrap; }
+        .top-strip .mode-status-panel > span:last-child { font-size: 13px; margin-left: 0; white-space: nowrap; width: auto; }
+        .top-strip .mode-status-caption { display: none; }
+        .top-strip .student-source-label { flex: 1 1 0; min-width: 0; margin: 0; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hub-chip { display: flex; flex-shrink: 0; border: 1.5px solid var(--line-strong); border-radius: 8px; background: #fff; overflow: hidden; }
+        .hub-chip button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; background: transparent; }
+        .hub-chip button:hover { background: rgba(29, 63, 143, .08); }
+        .hub-chip .hub-chip-reload { padding: 6px 10px; border-left: 1px solid var(--line); color: var(--blue); }
+        .hub-chip-reload svg { width: 16px; height: 16px; }
+        .hub-dot { width: 11px; height: 11px; border-radius: 50%; background: #8fa3c4; flex-shrink: 0; }
+        .hub-chip[data-state="ok"] { border-color: #6fb487; background: #eaf6ee; } .hub-chip[data-state="ok"] .hub-dot { background: #1f8a4c; }
+        .hub-chip[data-state="backup"] { border-color: #e0c25a; background: #fff7d6; } .hub-chip[data-state="backup"] .hub-dot { background: #c98a00; }
+
+        @media (min-width: 1024px) and (min-height: 540px) {
+            body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+            .app-header { min-height: 0; padding: 6px 16px; border-bottom-width: 3px; flex-shrink: 0; }
+            .brand { font-size: 18px; gap: 10px; } .brand small { font-size: 11px; }
+            .brand-image { width: 34px; height: 34px; }
+            .header-note { display: none; }
+            .header-update, .header-install { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+            .app-footer, .export-note, .scope-status-line { display: none; }
+            .update-banner { padding: 6px 16px; font-size: 13px; flex-shrink: 0; }
+
+            .app-main { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px; }
+            .work-layout { flex: 1 1 0; min-height: 0; margin: 0; gap: 12px; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+
+            /* Cột trái: tự cuộn, khung xuất file luôn nằm ở đáy */
+            .function-sidebar { position: static; max-height: none; height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 0 0; scrollbar-width: thin; }
+            .function-sidebar > * { margin: 0; flex-shrink: 0; }
+            .import-panel { border-width: 1.5px; border-top-width: 4px; box-shadow: none; }
+            .import-panel-heading { padding: 6px 12px; } .import-panel-heading p, .drop-hint, .import-note, .title-hint, .import-single-label { display: none; }
+            .import-panel-heading h2, .context-heading, .export-panel h2, .scope-panel h2 { font-size: 15px; }
+            .import-actions { padding: 8px; gap: 7px; }
+            .mode-import-both.drop-zone { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 6px; min-height: 54px; padding: 8px 13px; text-align: left; outline-width: 2px; outline-offset: -6px; }
+            .mode-import-both.drop-zone > svg { width: 26px; height: 26px; grid-row: 1 / 3; }
+            .mode-import-both.drop-zone .drop-title { font-size: 14px; grid-column: 2; grid-row: 1; }
+            .mode-import-both.drop-zone .drop-sub { display: none; }
+            .mode-import-both.drop-zone:not(.is-active) > small { display: none; } .mode-import-both.drop-zone > small { grid-column: 2; grid-row: 2; margin: 0; font-size: 11.5px; line-height: 1.35; }
+            .mode-import-both.drop-zone .drop-cta { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 7px 11px; }
+            .mode-import-both.drop-zone .drop-cta span { font-size: 13px; } .mode-import-both.drop-zone .drop-cta svg { display: none; }
+            .import-checklist { grid-template-columns: 1fr 1fr; gap: 6px; } .import-checklist:not(:has(.is-done)) { display: none; }
+            .import-checklist li { padding: 5px 7px; gap: 6px; border-radius: 8px; }
+            .import-checklist .chk-mark { width: 18px; height: 18px; font-size: 11px; }
+            .import-checklist strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .import-checklist small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .import-single { gap: 6px; padding: 0; }
+            .mode-import-compact { min-height: 36px; padding: 4px 8px; } .mode-import-compact > span { font-size: 13px; } .mode-import-compact.is-active > small { display: none; }
+            .student-import-feedback { margin: 0 8px 8px; padding: 6px 10px; font-size: 12px; max-height: 84px; overflow-y: auto; }
+
+            .context-panel { padding: 8px 10px; gap: 7px 8px; }
+            .context-heading { padding-bottom: 4px; }
+            .file-summary { flex-wrap: nowrap; } .file-summary .field-caption { display: none; } .file-summary .file-name { flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .file-summary .muted-badge { font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+            .field > label, .field-title { font-size: 12px; margin-bottom: 2px; }
+            .function-sidebar .field select { min-height: 36px; padding: 4px 8px; font-size: 13.5px; }
+            .style-field { grid-column: 1 / -1; }
+            .title-field { display: flex; align-items: center; gap: 10px; } .title-field .field-title { margin: 0; white-space: nowrap; } .title-choice { flex: 1; gap: 6px; }
+            .title-choice label { min-height: 34px; padding: 3px 8px; font-size: 14px; }
+
+            .scope-panel { padding: 8px 10px; } .scope-panel h2 { margin-bottom: 5px; } .scope-summary { display: none; }
+            .scope-panel .scope-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+            .scope-panel .scope-options > label { min-height: 36px; padding: 4px 8px; gap: 6px; font-size: 12.5px; line-height: 1.3; }
+            .scope-panel input[type=radio] { width: 15px; height: 15px; }
+
+            .function-sidebar .export-panel { order: 9; position: sticky; bottom: 0; margin-top: auto; padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border: 1.5px solid var(--blue); box-shadow: 0 -8px 16px rgba(20, 48, 107, .12); }
+            .export-panel h2 { display: none; }
+            .export-panel #btnUpdateComments, .export-panel .draft-box { grid-column: 1 / -1; }
+            .export-panel #btnUpdateComments, .export-panel #primaryExport, .export-panel > .button-secondary, .export-panel > #btnGenerateWithGeminiAI { margin: 0; min-height: 38px; padding: 5px 8px; font-size: 13.5px; }
+            .export-panel #btnUpdateComments { font-size: 15px; } .export-panel #primaryExport, .export-panel > .button-secondary { font-size: 12.5px; white-space: nowrap; } .export-panel #primaryExport svg, .export-panel > .button-secondary svg { display: none; }
+            .export-panel > #btnGenerateWithGeminiAI { grid-column: 1 / -1; }
+            .draft-box { margin: 0; padding-top: 5px; } .draft-status { font-size: 11.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+            .draft-clear { min-height: 26px; padding: 2px 6px; font-size: 12px; white-space: nowrap; }
+            .support-tools > summary { padding: 8px 12px; font-size: 13.5px; } .support-tools > summary > span { display: none; }
+            .resources { padding: 8px; gap: 6px; } .resources .button-secondary, .settings-menu > summary { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+            .sidebar-settings .header-links { flex-direction: row; gap: 6px; } .sidebar-settings .button-quiet { flex: 1; min-height: 34px; padding: 4px 6px; font-size: 12px; }
+
+            /* Khung bên phải: bảng chiếm hết phần còn lại và tự cuộn */
+            .work-content { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+            .ppct-feedback { margin: 0; padding: 6px 12px; max-height: 70px; overflow-y: auto; flex-shrink: 0; }
+            .workspace { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; box-shadow: none; }
+            .workspace > * { flex-shrink: 0; }
+            .workspace-heading { padding: 7px 14px; gap: 12px; } .workspace-heading p { display: none; } .workspace-heading h2 { font-size: 17px; white-space: nowrap; }
+            .workspace-actions { gap: 6px; }
+            .workspace-actions .button-secondary, .workspace-actions .btn-3d-gold { min-height: 36px; padding: 5px 11px; font-size: 13px; white-space: nowrap; }
+            .table-toolbar { padding: 6px 14px; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); }
+            .table-toolbar .field { display: flex; align-items: center; gap: 8px; max-width: 460px; } .table-toolbar .field > label { margin: 0; white-space: nowrap; }
+            .table-toolbar .field select, .table-toolbar .field input { min-height: 34px; padding: 4px 10px; font-size: 14px; }
+            .contextual-tools { grid-template-columns: 1fr 1fr; } .contextual-tools > details + details { border-top: 0; border-left: 1px solid var(--line); }
+            .ppct-context, .keyword-tools { padding: 5px 14px; min-width: 0; } .ppct-context[open], .keyword-tools[open] { max-height: 128px; overflow-y: auto; }
+            .ppct-context > summary, .keyword-tools > summary { font-size: 13px; }
+            .student-table-scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+            .student-table-scroll table { min-width: 680px; }
+            .student-table-scroll th { padding: 7px 10px; font-size: 13px; vertical-align: middle; } .student-table-scroll th div + div { display: none; }
+            .student-table-scroll th:nth-child(1) { width: 46px; } .student-table-scroll th:nth-child(2) { width: 150px; } .student-table-scroll th:nth-child(3) { width: 192px; } .student-table-scroll td select { font-size: 12.5px; padding: 6px 2px; min-height: 38px; }
+            .student-table-scroll th:nth-child(4) { width: 164px; } .student-table-scroll th:nth-child(6) { width: 62px; }
+            .student-table-scroll td { padding: 8px 9px; } .student-table-scroll td:first-child { padding-top: 14px; }
+            .student-table-scroll td textarea { min-height: 78px; padding: 7px 9px; font-size: 14.5px !important; line-height: 1.5; }
+            .empty-students { padding: 28px 18px !important; }
+            .workspace-bottom { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: var(--marker-soft); border-top: 2px solid var(--blue); }
+            .workspace-bottom .table-footer { flex: 1; min-width: 0; padding: 0; background: transparent; border: 0; }
+            .workspace-bottom .footer-stats { font-size: 12.5px; gap: 2px 12px; }
+            .workspace-bottom .button-quiet { min-height: 34px; padding: 4px 8px; font-size: 13px; white-space: nowrap; }
+            .workspace-bottom .export-bar { padding: 0; background: transparent; border: 0; } .workspace-bottom .export-bar > div { display: none; }
+            .workspace-bottom .export-bar .button-primary { min-width: 0; min-height: 38px; padding: 5px 14px; font-size: 14px; white-space: nowrap; }
+        }
+        @media (min-width: 1024px) and (min-height: 540px) {
+            #toastBox { top: 58px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); }
+        }
+        /* Laptop thấp: rút thêm để ô Lớp, Kỳ đánh giá luôn thấy ngay */
+        @media (min-width: 1024px) and (min-height: 540px) and (max-height: 760px) {
+            .import-panel-heading, .context-heading { display: none; }
+            .function-sidebar { gap: 6px; }
+            .context-panel { gap: 5px 8px; }
+        }
+        @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 540px) {
+            .work-layout { grid-template-columns: 282px minmax(0, 1fr); }
+            #workspaceModeLabel { display: none; }
+            .student-table-scroll th:nth-child(2) { width: 112px; } .student-table-scroll th:nth-child(3) { width: 184px; } .student-table-scroll td select { font-size: 12px; } .student-table-scroll th:nth-child(4) { width: 112px; }
+        }
+        @media (max-width: 760px) {
+            .top-strip { flex-wrap: wrap; gap: 8px; }
+            .top-strip .mode-status-panel { flex: 1 1 100%; justify-content: space-between; }
+            .top-strip .student-source-label { flex: 1 1 100%; order: 3; }
+            .hub-chip { flex: 1 1 100%; } .hub-chip-main { flex: 1; } .hub-chip button { min-height: 42px; }
+        }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -460,24 +611,28 @@
     <!-- HEADER: THƯƠNG HIỆU THAYKHAIEDU Ở GÓC TRÊN BÊN TRÁI (3D ROYAL CLASSIC)     -->
     <!-- ========================================================================= -->
 <header class="app-header">
-  <a class="brand" href="#main-content"><img class="brand-image" src="icons/icon-192.png" alt="" width="38" height="38"><span>ThayKhaiEdu<small>Trợ lý nhận xét tiểu học</small></span></a>
+  <a class="brand" href="#main-content"><img class="brand-image" src="icons/icon-192.png" alt="" width="38" height="38"><span>ThayKhaiEdu<small>Nhận xét học sinh tiểu học</small></span></a>
   
-<div class="header-right"><span class="header-note">Công cụ nhận xét học sinh · Thông tư 27</span><button type="button" id="btnUpdateApp" class="header-update" onclick="onUpdateAppClick()" title="Kiểm tra và cập nhật phiên bản mới nhất của ứng dụng"><i data-lucide="refresh-cw" aria-hidden="true"></i><span id="btnUpdateAppLabel">Cập nhật bản mới</span></button></div></header>
+<div class="header-right"><span class="header-note">Công cụ nhận xét học sinh · Thông tư 27</span><button type="button" id="btnInstallApp" class="header-install" onclick="installApp()"><i data-lucide="download" aria-hidden="true"></i>Tải app về màn hình</button><button type="button" id="btnUpdateApp" class="header-update" onclick="onUpdateAppClick()" title="Kiểm tra và cập nhật phiên bản mới nhất của ứng dụng" aria-label="Cập nhật bản mới"><i data-lucide="refresh-cw" aria-hidden="true"></i><span id="btnUpdateAppLabel">Cập nhật bản mới</span></button></div></header>
 <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite"><span><strong>Có bản mới của ThayKhaiEdu.</strong> Công việc đang làm được lưu tự động và sẽ mở lại sau khi cập nhật.</span><span class="update-banner-actions"><button type="button" class="button-primary" onclick="applyAppUpdate()">Cập nhật bản mới</button><button type="button" class="button-secondary" onclick="dismissUpdateBanner()">Để sau</button></span></div>
 <main id="main-content" class="app-main">
   <div class="page-heading"><svg class="title-ornament" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M10 78C40 78 25 25 72 18M20 70C8 50 18 32 35 28M38 49C55 48 69 35 68 21M38 49C20 45 24 22 40 15M58 29C47 12 64 4 77 8M21 71C43 73 55 62 57 49" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M70 68l4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="currentColor" opacity=".45"/></svg><svg class="title-ornament title-ornament-right" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M10 78C40 78 25 25 72 18M20 70C8 50 18 32 35 28M38 49C55 48 69 35 68 21M38 49C20 45 24 22 40 15M58 29C47 12 64 4 77 8M21 71C43 73 55 62 57 49" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M70 68l4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="currentColor" opacity=".45"/></svg>
     <div class="title-copy"><p class="eyebrow">Đồng hành cùng giáo viên tiểu học</p><h1>Nhận xét học sinh</h1><p class="page-description">Tải danh sách, kiểm tra từng em và xuất file Excel.</p></div>
   </div>
-  <section id="modeStatusPanel" class="mode-status-panel" aria-live="polite">
-    <span class="mode-status-caption">Đang làm việc với</span><strong id="activeModeTitle">NHẬN XÉT MÔN HỌC</strong><span id="activeModeDescription">Mức đánh giá: T / H / C</span>
-  </section>
-  
-  
-  
+  <div class="top-strip">
+    <section id="modeStatusPanel" class="mode-status-panel" aria-live="polite">
+      <span class="mode-status-caption">Đang làm việc với</span><strong id="activeModeTitle">NHẬN XÉT MÔN HỌC</strong><span id="activeModeDescription">Mức đánh giá: T / H / C</span>
+    </section>
+    <p id="studentSourceLabel" class="student-source-label" role="status"></p>
+    <div id="hubBar" class="hub-chip" data-state="loading">
+      <button type="button" id="hubChipMain" class="hub-chip-main" onclick="openModal('modalPPCT')"><span class="hub-dot" aria-hidden="true"></span><span id="hubShort">Đang tải PPCT Hub…</span></button>
+      <button type="button" class="hub-chip-reload" onclick="refreshHub(null, true)" title="Tải lại từ PPCT Hub" aria-label="Tải lại từ PPCT Hub"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+    </div>
+  </div>
 <div class="work-layout"><aside id="functionSidebar" class="function-sidebar" aria-label="Chức năng nhận xét"><section class="import-panel" aria-labelledby="importPanelTitle">
     <div class="import-panel-heading"><h2 id="importPanelTitle">1. Nạp file nhận xét</h2><p>Bước đầu tiên: đưa file Excel vào app</p></div>
     <div class="import-actions">
-      <button type="button" id="primaryUploadBoth" class="mode-import-button mode-import-both drop-zone" onclick="openBothFilePicker()" aria-describedby="dropHint"><i data-lucide="upload-cloud" aria-hidden="true"></i><span id="dropTitle" class="drop-title">Nạp cùng lúc 2 file</span><span class="drop-sub">File môn học và file năng lực – phẩm chất</span><span class="drop-cta"><i data-lucide="folder-open" aria-hidden="true"></i><span id="dropCtaLabel">Chọn file</span></span><small id="bothModeState">Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai</small></button>
+      <button type="button" id="primaryUploadBoth" class="mode-import-button mode-import-both drop-zone" onclick="openBothFilePicker()" aria-describedby="dropHint" title="Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai. Hoặc kéo thả file vào đây."><i data-lucide="upload-cloud" aria-hidden="true"></i><span id="dropTitle" class="drop-title">Nạp cùng lúc 2 file</span><span class="drop-sub">File môn học và file năng lực – phẩm chất</span><span class="drop-cta"><i data-lucide="folder-open" aria-hidden="true"></i><span id="dropCtaLabel">Chọn file</span></span><small id="bothModeState">Bấm file thứ nhất, giữ phím Ctrl rồi bấm file thứ hai</small></button>
       <input type="file" id="excelUploadBoth" accept=".xlsx,.xls" multiple class="hidden" onchange="handleBothUpload(event)" onclick="this.value=null">
       <p id="dropHint" class="drop-hint">Hoặc kéo thả file Excel vào khung trên. App tự nhận file nào là môn học, file nào là năng lực – phẩm chất, rồi ghép học sinh theo mã.</p>
       <ul class="import-checklist" aria-label="File đã nạp">
@@ -530,8 +685,8 @@
                             </div><p id="scopeSummary" class="scope-summary"></p></section><section class="export-panel"><h2>3. Viết nhận xét và xuất file</h2><button type="button" id="btnUpdateComments" class="button-accent" onclick="updateAndWriteComments()"><i data-lucide="wand-sparkles" aria-hidden="true"></i>Cập nhật và viết nhận xét</button><button type="button" id="primaryExport" class="button-primary" onclick="exportExcelFile()"><i data-lucide="download" aria-hidden="true"></i><span id="exportModeLabel">Xuất Excel môn học</span></button><button type="button"  class="button-secondary" onclick="regenerateAllComments(true)"><i data-lucide="refresh-cw" aria-hidden="true"></i>Đổi câu toàn lớp</button><button type="button" id="btnGenerateWithGeminiAI" onclick="generateAllWithGeminiAI()" class="hidden btn-3d-teal px-3.5 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-1.5 border-[#ffe27a]">
                                 <i data-lucide="sparkles" class="w-4 h-4 text-[#ffe27a]"></i>
                                 <span>Viết bằng Gemini AI</span>
-                            </button><div class="draft-box"><p id="draftStatus" class="draft-status" role="status" aria-live="polite">Chưa có bản lưu. Khi nhập file, app tự lưu để thầy/cô làm tiếp lần sau.</p><button type="button" id="btnClearDraft" class="button-quiet draft-clear" onclick="clearAllWork()" title="Xóa bản lưu và dữ liệu học sinh đang mở"><i data-lucide="trash-2" aria-hidden="true"></i>Xóa bản lưu</button></div></section><details id="supportTools" open class="support-tools"><summary>Học liệu và thiết lập bổ trợ <span>Ngân hàng mẫu câu · PPCT · tùy chọn nâng cao</span></summary><section class="resources" aria-label="Học liệu bổ trợ">
-    <span class="resource-label">CHỨC NĂNG BỔ TRỢ</span><button type="button" id="installAppButton" class="button-quiet" onclick="installApp()">Cài trên máy</button><button type="button"  class="button-secondary" onclick="openModal('modalBank')"><i data-lucide="book-open" aria-hidden="true"></i>Ngân hàng mẫu câu <span id="customBankBadge" class="hidden muted-badge"></span></button><button type="button"  class="button-secondary" onclick="openModal('modalPPCT')"><i data-lucide="calendar-range" aria-hidden="true"></i>Phân phối chương trình <span id="ppctActiveBadge" class="muted-badge">Đang bật</span></button>
+                            </button><div class="draft-box"><p id="draftStatus" class="draft-status" role="status" aria-live="polite">Chưa có bản lưu. Khi nhập file, app tự lưu để thầy/cô làm tiếp lần sau.</p><button type="button" id="btnClearDraft" class="button-quiet draft-clear" onclick="clearAllWork()" title="Xóa bản lưu và dữ liệu học sinh đang mở"><i data-lucide="trash-2" aria-hidden="true"></i>Xóa bản lưu</button></div></section><details id="supportTools" class="support-tools"><summary>Học liệu và thiết lập bổ trợ <span>Ngân hàng mẫu câu · PPCT · tùy chọn nâng cao</span></summary><section class="resources" aria-label="Học liệu bổ trợ">
+    <span class="resource-label">CHỨC NĂNG BỔ TRỢ</span><button type="button"  class="button-secondary" onclick="openModal('modalBank')"><i data-lucide="book-open" aria-hidden="true"></i>Ngân hàng mẫu câu <span id="customBankBadge" class="hidden muted-badge"></span></button><button type="button"  class="button-secondary" onclick="openModal('modalPPCT')"><i data-lucide="calendar-range" aria-hidden="true"></i>Phân phối chương trình <span id="ppctActiveBadge" class="muted-badge">Đang bật</span></button>
     <details id="workflowSettings" class="settings-menu"><summary>Thiết lập nhận xét</summary><div class="settings-content">
       
       <section><h2>Mức đánh giá và xuất file</h2><span id="tt27ScaleHintBadge" class="px-2 py-0.5 rounded bg-[#1d3f8f] text-[#fff1a8] text-xs font-extrabold">
@@ -544,7 +699,7 @@
                             </select><p id="tt27RuleNote" class="text-xs font-bold text-[#44546f] leading-snug">
                                 • Chuẩn TT27: Môn học dùng <strong>Hoàn thành tốt (T), Hoàn thành (H), Chưa hoàn thành (C)</strong>. Năng lực & Phẩm chất dùng <strong>Tốt (T), Đạt (Đ), Cần cố gắng (C)</strong>.
                             </p><label class="checkbox-line"><input type="checkbox" id="autoFillLevelCode" checked class="w-5 h-5 accent-[#1d3f8f] rounded"> Tự điền mã mức đạt đã chọn khi xuất Excel</label><p class="settings-note">Chỉ chọn áp dụng đồng loạt khi đã kiểm tra kết quả đánh giá của cả lớp.</p></section>
-      <section><h2>Phân phối chương trình</h2><label class="checkbox-line"><input type="checkbox" id="usePPCTToggle" checked onchange="onTogglePPCT()" class="w-5 h-5 accent-[#1d3f8f]"> Lồng ghép kiến thức PPCT vào nhận xét</label><label for="ppctQuickUpload" class="file-link">Tải file PPCT (Excel, Word, PDF, TXT, CSV, JSON)</label><input type="file" id="ppctQuickUpload" accept=".xlsx,.xls,.docx,.pdf,.txt,.csv,.json" class="hidden" onchange="handlePPCTFileUpload(event)" onclick="this.value=null"><span id="ppctCurrentStageLabel" class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded bg-[#1d3f8f] text-[#fff1a8]">
+      <section><h2>Phân phối chương trình</h2><label class="checkbox-line"><input type="checkbox" id="usePPCTToggle" checked onchange="onTogglePPCT()" class="w-5 h-5 accent-[#1d3f8f]"> Lồng ghép kiến thức PPCT vào nhận xét</label><div class="hub-status"><span data-hub-status role="status">Đang tải PPCT Hub…</span><button type="button" onclick="refreshHub(null, true)">Tải lại từ PPCT Hub</button></div><label for="ppctQuickUpload" class="file-link">Tải file PPCT (Excel, Word, PDF, TXT, CSV, JSON)</label><input type="file" id="ppctQuickUpload" accept=".xlsx,.xls,.docx,.pdf,.txt,.csv,.json" class="hidden" onchange="handlePPCTFileUpload(event)" onclick="this.value=null"><span id="ppctCurrentStageLabel" class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded bg-[#1d3f8f] text-[#fff1a8]">
                                     Lớp 4 • Giữa HK1
                                 </span><p id="ppctPreviewSummaryText" class="text-sm font-semibold text-[#18233a] leading-relaxed line-clamp-3">
                                 Đang áp dụng kiến thức trọng tâm giai đoạn Giữa Học kỳ I.
@@ -555,7 +710,7 @@
     </div></details>
   </section>
   </details><div class="sidebar-settings"><nav aria-label="Thông tin và thiết lập" class="header-links"><button type="button"  class="button-quiet" onclick="openModal('modalTT27Rules')">Quy tắc TT27</button><button type="button"  class="button-quiet" onclick="openModal('modalAIKey')"><span id="aiModeBadgeHeader">Chế độ: Miễn phí 100%</span></button></nav></div></aside><div class="work-content">  <p id="ppctUploadFeedback" class="hidden" role="status" aria-live="polite"></p>
-  <p id="studentSourceLabel" class="student-source-label" role="status"></p><p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
+  <p id="scopeStatusLine" class="scope-status-line"></p><section class="workspace" aria-labelledby="workspace-title">
     <div class="workspace-heading"><div><h2 id="workspace-title"><span id="workspaceModeLabel">Danh sách nhận xét môn học</span> <span id="studentCountBadge" class="count-badge">35 học sinh</span></h2><p>Kiểm tra mức đánh giá, bổ sung từ khóa hoặc sửa trực tiếp lời nhận xét.</p></div><div class="workspace-actions"><button type="button" id="btnSuggestScore" class="button-secondary hidden" onclick="suggestLevelsFromScores()" title="Điền mức đạt cho các em còn trống dựa vào điểm KTĐK; giáo viên xem lại"><i data-lucide="list-checks" aria-hidden="true"></i>Gợi ý mức theo điểm</button><button type="button" id="btnQuickComment" class="button-secondary" onclick="quickCommentAll()" title="Máy tự viết nhận xét cho cả lớp, không cần nhập từ khóa"><i data-lucide="sparkles" aria-hidden="true"></i>Nhận xét nhanh cả lớp</button><button type="button" id="btnQuickExport" class="btn-3d-gold px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2" onclick="quickExportAll()" title="Xuất ngay file Excel gồm tất cả các môn, không cần chỉnh thêm"><i data-lucide="zap" aria-hidden="true"></i>Xuất nhanh tất cả môn</button></div></div>
     <div class="table-toolbar"><div class="field subject-field"><label for="activePreviewTarget">Xem bảng của môn / nhóm</label><select id="activePreviewTarget" onchange="renderStudentTable()" class="input-vintage rounded-xl px-4 py-2 text-base font-extrabold text-[#1d3f8f] cursor-pointer min-w-[240px]">
                                 <!-- Tự động điền các Sheet môn học hoặc NLPC -->
@@ -585,7 +740,7 @@
                                         <div id="tableLevelColumnSub" class="text-xs font-medium text-[#c9d9f5] normal-case">Môn học: T / H / C</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[260px]">
-                                        <div>Từ Khóa Thực Tế (Tùy Chọn)</div>
+                                        <div>Từ khóa (tùy chọn)</div>
                                         <div class="text-xs font-medium text-[#c9d9f5] normal-case">Bỏ trống máy tự viết theo PPCT</div>
                                     </th>
                                     <th class="py-3.5 px-4 min-w-[390px]">
@@ -600,8 +755,8 @@
                             </tbody>
                         </table>
                     </div>
-    <div class="table-footer"><div class="footer-stats"><span id="statTotalStudents"></span><span id="statTotalSubjects"></span><span id="statPPCTStatus"></span></div><button type="button"  class="button-quiet" onclick="downloadSampleTemplate(currentFileMode)">Tải file Excel mẫu trắng</button></div>
-    <div class="export-bar"><div><strong id="exportAllTitle">Xuất file tất cả các môn học</strong><span id="exportAllHint">Xuất đủ các môn theo đúng mẫu file đã nhập.</span></div><button type="button" id="btnExportAll" class="button-primary" onclick="exportExcelFile({ all: true })"><i data-lucide="download" aria-hidden="true"></i><span id="exportAllLabel">Xuất Excel tất cả các môn học</span></button></div>
+    <div class="workspace-bottom"><div class="table-footer"><div class="footer-stats"><span id="statTotalStudents"></span><span id="statTotalSubjects"></span><span id="statPPCTStatus"></span></div><button type="button"  class="button-quiet" onclick="downloadSampleTemplate(currentFileMode)">Tải file Excel mẫu trắng</button></div>
+    <div class="export-bar"><div><strong id="exportAllTitle">Xuất file tất cả các môn học</strong><span id="exportAllHint">Xuất đủ các môn theo đúng mẫu file đã nhập.</span></div><button type="button" id="btnExportAll" class="button-primary" onclick="exportExcelFile({ all: true })"><i data-lucide="download" aria-hidden="true"></i><span id="exportAllLabel">Xuất Excel tất cả các môn học</span></button></div></div>
   </section>
   <p class="export-note">Tệp xuất: <span id="footerFileNamePreview"></span> · Phông Times New Roman, cỡ 11.</p>
 </div></div></main>
@@ -667,9 +822,14 @@
                             <option value="Tiếng việt">Môn: Tiếng Việt</option>
                             <option value="Toán">Môn: Toán</option>
                             <option value="Đạo đức">Môn: Đạo đức</option>
-                            <option value="Khoa học">Môn: Khoa học / TN&XH</option>
+                            <option value="Tự nhiên và Xã hội">Môn: Tự nhiên và Xã hội</option>
+                            <option value="Khoa học">Môn: Khoa học</option>
                             <option value="Lịch sử và Địa lý">Môn: Lịch sử và Địa lý</option>
-                            <option value="TH-CN (Công nghệ)">Môn: Tin học và Công nghệ</option>
+                            <option value="TH-CN (Công nghệ)">Môn: Công nghệ</option>
+                            <option value="Tin học">Môn: Tin học</option>
+                            <option value="Âm nhạc">Môn: Âm nhạc</option>
+                            <option value="Mĩ thuật">Môn: Mĩ thuật</option>
+                            <option value="Giáo dục thể chất">Môn: Giáo dục thể chất</option>
                             <option value="Hoạt động trải nghiệm">Hoạt động trải nghiệm</option>
                             <option value="NL_CHUNG">Năng lực chung (Tự chủ, Giao tiếp, GQVĐ)</option>
                             <option value="NL_DACTHU">Năng lực đặc thù (Ngôn ngữ, Tính toán...)</option>
@@ -838,6 +998,14 @@
     <!-- ========================================================================= -->
     <!-- MODAL 1: KHO PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) ĐA ĐỊNH DẠNG                    -->
     <!-- ========================================================================= -->
+    <div id="modalInstall" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <div class="card-3d max-w-lg w-full overflow-hidden">
+            <div class="card-3d-header px-6 py-4"><h3 id="installTitle" class="font-bold text-xl text-[#fff1a8]">Tải app về màn hình</h3></div>
+            <div class="p-6 bg-[#fbfcff]"><ol id="installSteps" class="install-steps"></ol><p id="installNote" class="text-sm mt-3 text-[#44546f]"></p></div>
+            <div class="p-4 bg-[#edf2fa] flex justify-end gap-3"><a id="installOpenChrome" class="hidden btn-3d-gold px-5 py-2.5 rounded-xl font-bold text-base" href="#">Mở bằng Chrome để cài</a><button type="button" onclick="closeModal('modalInstall')" class="btn-3d-teal px-6 py-2.5 rounded-xl font-bold text-base">Đã hiểu</button></div>
+        </div>
+    </div>
+
     <div id="modalPPCT" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="card-3d max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh]">
             <div class="card-3d-header px-6 py-4 flex items-center justify-between">
@@ -873,12 +1041,13 @@
                         <input type="file" accept=".xlsx,.xls,.docx,.pdf,.txt,.csv,.json" class="hidden" onchange="handlePPCTFileUpload(event)" onclick="this.value=null">
                     </label>
                 </div>
-                    <p class="text-sm mt-2">Cách nhanh nhất: nạp file Excel PPCT của tổ, app tự chia theo giai đoạn và môn. Sau đó bấm "Sao lưu toàn bộ PPCT" để có file JSON nạp lại trên máy khác. File JSON một môn cần ghi đúng lớp, kỳ, môn và chỉ được đọc thành bản nháp để kiểm tra.</p>
+                    <p class="text-sm mt-2">App đã lấy sẵn PPCT lớp 1–5 từ PPCT Hub. Chỉ cần nạp file khi thầy/cô muốn dùng PPCT riêng: app tự chia theo giai đoạn và môn, và ưu tiên bản tự nạp. Muốn chuyển sang máy khác, bấm "Sao lưu toàn bộ PPCT" để lấy file JSON. File JSON một môn cần ghi đúng lớp, kỳ, môn và chỉ được đọc thành bản nháp để kiểm tra.</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="downloadPPCTBackup()" class="btn-3d-cream px-4 py-2 rounded-xl font-bold text-sm">Sao lưu toàn bộ PPCT (JSON)</button>
                     <button type="button" onclick="downloadPPCTJSONTemplate()" class="btn-3d-cream px-4 py-2 rounded-xl font-bold text-sm">Tải khung JSON đúng môn đang chọn</button>
                 </div>
 
+                <div class="hub-status"><span data-hub-status role="status">Đang tải PPCT Hub…</span><button type="button" onclick="refreshHub(document.getElementById('ppctModalGrade').value, true)">Tải lại từ PPCT Hub</button></div>
                 <p id="ppctImportFeedback" class="hidden" role="status" aria-live="polite"></p>
                 <!-- Bộ lọc chọn Khối - Kỳ - Môn học trong kho PPCT -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -907,9 +1076,14 @@
                             <option value="Tiếng việt">Môn: Tiếng Việt</option>
                             <option value="Toán">Môn: Toán</option>
                             <option value="Đạo đức">Môn: Đạo đức</option>
-                            <option value="Khoa học">Môn: Khoa học / TN&XH</option>
+                            <option value="Tự nhiên và Xã hội">Môn: Tự nhiên và Xã hội</option>
+                            <option value="Khoa học">Môn: Khoa học</option>
                             <option value="Lịch sử và Địa lý">Môn: Lịch sử và Địa lý</option>
-                            <option value="TH-CN (Công nghệ)">Môn: Tin học và Công nghệ</option>
+                            <option value="TH-CN (Công nghệ)">Môn: Công nghệ</option>
+                            <option value="Tin học">Môn: Tin học</option>
+                            <option value="Âm nhạc">Môn: Âm nhạc</option>
+                            <option value="Mĩ thuật">Môn: Mĩ thuật</option>
+                            <option value="Giáo dục thể chất">Môn: Giáo dục thể chất</option>
                             <option value="Hoạt động trải nghiệm">Hoạt động trải nghiệm</option>
                         </select>
                     </div>
@@ -919,7 +1093,8 @@
                     <label class="block text-sm font-extrabold text-[#18233a] mb-1.5">
                         Nội dung kiến thức / kỹ năng học sinh học trong giai đoạn này (Mỗi dòng 1 cụm kiến thức để App ghép vào câu):
                     </label>
-                    <textarea id="ppctModalTextarea" oninput="document.getElementById('ppctContextConfirmed').checked=false" rows="7" class="w-full input-vintage rounded-xl p-4 text-base leading-relaxed custom-scrollbar" placeholder="Ví dụ: nắm vững cách đọc, viết số có nhiều chữ số và giải toán có lời văn..."></textarea>
+                    <textarea id="ppctModalTextarea" oninput="document.getElementById('ppctContextConfirmed').checked=false" rows="7" class="w-full input-vintage rounded-xl p-4 text-base leading-relaxed custom-scrollbar" placeholder="Ví dụ: Tuần 14: hai đường thẳng vuông góc; hai đường thẳng song song"></textarea>
+                    <details class="hub-yccd"><summary id="hubYccdSummary">Yêu cầu cần đạt để tham khảo</summary><ul id="hubYccdList"></ul></details>
                 </div>
             </div>
 
@@ -931,7 +1106,7 @@
                 </div>
             <div class="p-4 bg-[#edf2fa] border-t-2 border-[#b9c8e0] flex flex-wrap items-center justify-between gap-3">
                 <button type="button" onclick="resetPPCTData()" class="text-sm font-extrabold text-[#b3302a] hover:underline">
-                    Khôi phục PPCT chuẩn mặc định
+                    Xóa PPCT tự nạp, dùng lại PPCT Hub
                 </button>
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="closeModal('modalPPCT')" class="btn-3d-cream px-5 py-2.5 rounded-xl font-bold text-sm">Đóng</button>
@@ -1034,131 +1209,14 @@
 { stt: 35, code: "TEST035", name: "Hoc sinh gia 35", dob: "01/01/2015", kw: "du lieu gia" }
         ];
 
-        // 2. KHO DỮ LIỆU PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) CHUẨN GDPT 2018 THEO TỪNG GIAI ĐOẠN (GK1, CK1, GK2, CK2)
-        const DEFAULT_PPCT_DATABASE = {
-            "GK1": {
-                "Tiếng việt": [
-                    "nắm vững cách nhận diện danh từ, động từ và viết bài văn kể lại một câu chuyện đã đọc, đã nghe",
-                    "đọc hiểu tốt các văn bản truyện kể, thơ và biết lập dàn ý cho bài văn kể chuyện sáng tạo",
-                    "vận dụng tốt quy tắc viết hoa tên riêng, mở rộng vốn từ và rèn kỹ năng trao đổi ý kiến tự tin"
-                ],
-                "Toán": [
-                    "đọc, viết, so sánh thành thạo các số tự nhiên lớp triệu và giải bài toán có đến ba bước tính",
-                    "nhận biết tốt góc nhọn, góc tù, góc bẹt, thực hiện đổi đơn vị đo khối lượng và tính biểu thức chứa chữ",
-                    "vận dụng linh hoạt tính chất giao hoán, kết hợp của phép cộng và phép nhân để tính bằng cách thuận tiện"
-                ],
-                "Đạo đức": [
-                    "biết bày tỏ lòng biết ơn người có công với quê hương đất nước và cảm thông, giúp đỡ người gặp khó khăn",
-                    "hiểu và thực hiện tốt các việc làm thể hiện lòng biết ơn, sự sẻ chia với mọi người xung quanh"
-                ],
-                "Khoa học": [
-                    "hiểu rõ tính chất, vai trò của nước, không khí, ánh sáng và cách bảo vệ môi trường nước sạch",
-                    "biết vận dụng kiến thức về sự chuyển thể của nước, âm thanh và nhiệt độ vào thực tế cuộc sống"
-                ],
-                "Lịch sử và Địa lý": [
-                    "xác định tốt vị trí địa lý trên bản đồ và nắm vững đặc điểm thiên nhiên, dân cư vùng Trung du và miền núi Bắc Bộ",
-                    "biết sử dụng lược đồ, tranh ảnh để tìm hiểu thiên nhiên và nét văn hóa đặc sắc vùng Bắc Bộ"
-                ],
-                "TH-CN (Công nghệ)": [
-                    "nắm vững lợi ích của hoa, cây cảnh trong đời sống và biết nhận diện phần cứng, phần mềm máy tính",
-                    "biết lựa chọn vật liệu, dụng cụ trồng hoa, cây cảnh trong chậu và gõ bàn phím đúng cách"
-                ],
-                "Hoạt động trải nghiệm": [
-                    "tự giác thực hiện nền nếp học tập, biết giới thiệu nét riêng của bản thân và điều chỉnh cảm xúc tích cực",
-                    "chủ động kết nối với bạn bè và tham gia hào hứng các hoạt động xây dựng trường lớp xanh - sạch - đẹp"
-                ]
-            },
-            "CK1": {
-                "Tiếng việt": [
-                    "sử dụng tốt tính từ, câu chủ đề của đoạn văn và viết bài văn miêu tả con vật, thuật lại một sự việc",
-                    "đọc diễn cảm, hiểu ý nghĩa bài đọc và biết viết đoạn văn tưởng tượng, viết thư thăm hỏi giàu cảm xúc"
-                ],
-                "Toán": [
-                    "thực hiện thành thạo phép nhân, phép chia với số có hai chữ số và giải tốt bài toán tìm hai số khi biết tổng và hiệu",
-                    "nhận biết chính xác hai đường thẳng vuông góc, hai đường thẳng song song, hình bình hành và hình thoi"
-                ],
-                "Đạo đức": [
-                    "biết yêu lao động, tự giác tham gia công việc vừa sức và tôn trọng tài sản của người khác",
-                    "thực hành tốt thói quen quý trọng đồng tiền và bảo quản đồ dùng cá nhân, tập thể"
-                ],
-                "Khoa học": [
-                    "nắm vững nhu cầu sống của thực vật, động vật và vai trò của các nhóm chất dinh dưỡng đối với cơ thể",
-                    "biết lựa chọn thực phẩm an toàn, ăn uống cân bằng để phòng tránh bệnh liên quan đến dinh dưỡng"
-                ],
-                "Lịch sử và Địa lý": [
-                    "nắm vững đặc điểm vùng Đồng bằng Bắc Bộ, lịch sử Văn Lang - Âu Lạc, triều Lý - Trần - Hậu Lê",
-                    "trình bày lưu loát các di sản văn hóa lịch sử Thăng Long - Hà Nội và truyền thống hiếu học của dân tộc"
-                ],
-                "TH-CN (Công nghệ)": [
-                    "thực hành gieo hạt, trồng và chăm sóc hoa, cây cảnh trong chậu đúng kỹ thuật; tìm kiếm thông tin trên Internet an toàn",
-                    "sử dụng tốt phần mềm trình chiếu để tạo các trang chiếu sinh động phục vụ học tập"
-                ],
-                "Hoạt động trải nghiệm": [
-                    "rèn luyện tốt tư duy tự phục vụ, biết lập kế hoạch chi tiêu tiết kiệm và gắn kết yêu thương trong gia đình",
-                    "tích cực tham gia các hoạt động thiện nguyện, tri ân thầy cô và truyền thống nhà trường"
-                ]
-            },
-            "GK2": {
-                "Tiếng việt": [
-                    "nắm chắc cấu tạo câu (chủ ngữ, vị ngữ), trạng ngữ và viết bài văn miêu tả cây cối giàu hình ảnh",
-                    "đọc hiểu sâu sắc các bài đọc về quê hương đất nước và biết viết đoạn văn nêu tình cảm, cảm xúc"
-                ],
-                "Toán": [
-                    "nắm vững khái niệm phân số, tính chất cơ bản của phân số, rút gọn, quy đồng và so sánh phân số thành thạo",
-                    "vận dụng tốt bài toán tìm số trung bình cộng và đọc hiểu biểu đồ cột, dãy số liệu thống kê"
-                ],
-                "Đạo đức": [
-                    "biết bảo vệ cái đúng, cái tốt và có kỹ năng thiết lập, duy trì quan hệ bạn bè thân thiện, đoàn kết",
-                    "biết xử lý tình huống văn minh, hòa giải bất đồng và hợp tác tốt với bạn bè"
-                ],
-                "Khoa học": [
-                    "hiểu rõ vai trò của nấm, vi khuẩn và cách bảo quản thực phẩm an toàn, phòng tránh bệnh tật",
-                    "nắm vững chuỗi thức ăn trong tự nhiên và giữ gìn cân bằng sinh thái"
-                ],
-                "Lịch sử và Địa lý": [
-                    "nắm vững thiên nhiên, con người vùng Duyên hải miền Trung, Tây Nguyên và cố đô Huế, phố cổ Hội An",
-                    "trình bày tốt nét đặc sắc văn hóa cồng chiêng Tây Nguyên và lễ hội truyền thống miền Trung"
-                ],
-                "TH-CN (Công nghệ)": [
-                    "lắp ghép được các mô hình kỹ thuật cơ bản chắc chắn và bước đầu làm quen với phần mềm soạn thảo văn bản",
-                    "sử dụng đúng và an toàn các chi tiết, dụng cụ trong bộ lắp ghép mô hình kỹ thuật"
-                ],
-                "Hoạt động trải nghiệm": [
-                    "tích cực tham gia giữ gìn cảnh quan thiên nhiên, bảo vệ môi trường địa phương và rèn kỹ năng phòng tránh nguy hiểm",
-                    "hợp tác hiệu quả trong các dự án cộng đồng và hoạt động trải nghiệm văn hóa địa phương"
-                ]
-            },
-            "CK2": {
-                "Tiếng việt": [
-                    "sử dụng linh hoạt dấu câu, các thành phần câu và viết hoàn chỉnh bài văn miêu tả con vật, cây cối sáng tạo",
-                    "tổng hợp tốt kỹ năng đọc hiểu, nghe nói và viết văn mạch lạc, giàu cảm xúc theo yêu cầu cần đạt cuối năm"
-                ],
-                "Toán": [
-                    "thực hiện thành thạo bốn phép tính cộng, trừ, nhân, chia phân số và giải bài toán tìm phân số của một số",
-                    "ôn tập vững vàng các phép tính với số tự nhiên, phân số, hình học, đo lường và yếu tố thống kê - xác suất"
-                ],
-                "Đạo đức": [
-                    "tự giác tuân thủ quy tắc an toàn giao thông và thực hiện tốt quyền, bổn phận của trẻ em",
-                    "vận dụng tốt các chuẩn mực đạo đức đã học vào ứng xử văn minh trong gia đình, nhà trường và xã hội"
-                ],
-                "Khoa học": [
-                    "tổng hợp tốt kiến thức về chất, năng lượng, thực vật, động vật, nấm và chăm sóc sức khỏe an toàn",
-                    "chủ động thực hiện các biện pháp bảo vệ môi trường sống và phòng tránh đuối nước, tai nạn thương tích"
-                ],
-                "Lịch sử và Địa lý": [
-                    "nắm vững đặc điểm thiên nhiên, kinh tế - xã hội vùng Nam Bộ, Thành phố Hồ Chí Minh và địa phương",
-                    "hoàn thành tốt chương trình Lịch sử và Địa lý, biết trân trọng giá trị lịch sử và văn hóa các vùng miền"
-                ],
-                "TH-CN (Công nghệ)": [
-                    "lắp ghép sáng tạo các sản phẩm đồ chơi dân gian, mô hình kỹ thuật và tạo chương trình đơn giản trên Scratch",
-                    "hoàn thành xuất sắc các sản phẩm thực hành công nghệ và bài tập lập trình trực quan"
-                ],
-                "Hoạt động trải nghiệm": [
-                    "tự đánh giá tốt sự tiến bộ của bản thân sau năm học, biết lập kế hoạch rèn luyện mùa hè bổ ích, an toàn",
-                    "phát huy tốt năng lực tự chủ, giao tiếp hợp tác và tích cực trong mọi hoạt động tập thể"
-                ]
-            }
-        };
+        // 2. PPCT LẤY TỪ KHO PPCT HUB (ppct-hub.js), CHIA THEO LỚP 1–5 VÀ 4 GIAI ĐOẠN
+        // Dấu nhận biết các câu PPCT soạn sẵn của bản cũ (sai lớp, sai kì). Nếu thầy/cô từng bấm lưu
+        // nguyên các câu này thì bỏ qua và dùng PPCT Hub.
+        const OLD_BUILTIN_PPCT = new Set(["3358621841:102", "507153493:98", "3828889790:94", "409732045:87", "2968764882:90", "2464899189:93", "6284551:75", "650379238:89", "4175160025:100", "2086507803:101", "2522262098:92", "3131143492:90", "1194064505:93", "2687137500:103", "2427150706:83", "3702159638:86", "3282231089:107", "1459048483:103", "1006780801:101", "4267224697:102", "3172570526:95", "1819588167:67", "2423195452:94", "2491198354:105", "3239219287:96", "3602059769:99", "4128551154:97", "494675561:96", "3521643489:92", "1793628000:87", "2701824011:106", "2568983754:106", "2730299594:81", "68184733:99", "3115928133:80", "1933104794:104", "3125403526:116", "3450298240:118", "573776324:80", "2125815758:102", "4243402512:90", "3595850372:87", "2962835152:114", "493065982:96", "4044457825:104", "1651213532:104", "2676854105:87", "588440085:103", "2384727109:103", "3451272787:90", "1366974218:98", "3892308401:93", "669443777:112", "3994924621:105", "3078814025:100", "1411687152:94", "1787661784:88", "1315690036:92"]);
+        function isOldBuiltinPPCT(topics) {
+            return Array.isArray(topics) && topics.length > 0 && topics.every(t => OLD_BUILTIN_PPCT.has(hashText(String(t))));
+        }
+
 
         // 3. TỪ KHÓA GỢI Ý NHANH & PHÂN TÍCH THÔNG MINH
         const QUICK_KEYWORDS = [
@@ -1373,6 +1431,42 @@
                 HTT: ["Tích cực, vui vẻ tham gia các hoạt động trải nghiệm của lớp và trường, hợp tác tốt với bạn bè."],
                 HT: ["Tham gia đầy đủ các hoạt động trải nghiệm của lớp. Cần mạnh dạn, tự tin hơn trước đám đông."],
                 CCG: ["Cần chủ động và mạnh dạn hơn khi tham gia các hoạt động tập thể cùng các bạn."]
+            },
+            "Tự nhiên và Xã hội": {
+                XS: ["Ham tìm tòi, quan sát tốt, nắm vững bài học và biết giữ gìn sức khỏe, bảo vệ môi trường xung quanh."],
+                HTT: ["Hiểu bài, biết quan sát và liên hệ bài học với cuộc sống hằng ngày."],
+                HT: ["Nắm được nội dung cơ bản của bài học. Cần mạnh dạn phát biểu hơn."],
+                CCG: ["Cần chú ý quan sát và lắng nghe để hiểu bài hơn."]
+            },
+            "Tin học": {
+                XS: ["Thao tác với máy tính nhanh, đúng và biết vận dụng vào học tập."],
+                HTT: ["Thực hiện được các thao tác đã học trên máy tính."],
+                HT: ["Thực hiện được các thao tác cơ bản theo hướng dẫn."],
+                CCG: ["Cần luyện tập thêm các thao tác cơ bản trên máy tính."]
+            },
+            "Âm nhạc": {
+                XS: ["Hát đúng giai điệu, tự tin biểu diễn và cảm nhận âm nhạc tốt."],
+                HTT: ["Hát được các bài đã học và tham gia tốt hoạt động âm nhạc."],
+                HT: ["Hát được các bài đã học. Cần tự tin hơn khi biểu diễn."],
+                CCG: ["Cần luyện hát thêm cho đúng lời và đúng giai điệu."]
+            },
+            "Mĩ thuật": {
+                XS: ["Sáng tạo, phối hợp màu sắc hài hòa và hoàn thành sản phẩm đẹp."],
+                HTT: ["Hoàn thành sản phẩm mĩ thuật đúng yêu cầu, có cố gắng trong sáng tạo."],
+                HT: ["Hoàn thành được sản phẩm theo hướng dẫn. Cần mạnh dạn sáng tạo hơn."],
+                CCG: ["Cần kiên trì hơn để hoàn thành sản phẩm mĩ thuật."]
+            },
+            "Giáo dục thể chất": {
+                XS: ["Tích cực tập luyện, thực hiện động tác đúng và nhanh nhẹn."],
+                HTT: ["Tham gia tập luyện đầy đủ, thực hiện được các động tác đã học."],
+                HT: ["Thực hiện được các động tác cơ bản. Cần tập luyện đều hơn."],
+                CCG: ["Cần tích cực tập luyện thêm các động tác đã học."]
+            },
+            "MON_KHAC": {
+                XS: ["Học tập tích cực, nắm chắc nội dung bài học."],
+                HTT: ["Hoàn thành yêu cầu của môn học, có ý thức học tập tốt."],
+                HT: ["Hoàn thành yêu cầu cơ bản của môn học."],
+                CCG: ["Cần cố gắng hơn và ôn lại các nội dung đã học."]
             },
             "NL_CHUNG": {
                 XS: [
@@ -1742,6 +1836,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
+            document.getElementById("btnInstallApp").classList.toggle("hidden", isRunningAsApp());
             renderQuickKeywordChips();
             updateCustomBankBadge();
             updateAIModeUI();
@@ -1753,7 +1848,7 @@
             warnAboutMisassignedPPCT();
             updatePPCTSummaryBox();
             initImportDrop();
-            restoreDraftIfAny().finally(() => { draftReady = true; });
+            restoreDraftIfAny().finally(() => { draftReady = true; refreshHub(); });
             initUpdateChecks();
         });
 
@@ -1798,20 +1893,71 @@
         }
 
         // 7. LẤY KIẾN THỨC PHÂN PHỐI CHƯƠNG TRÌNH THEO GIAI ĐOẠN & MÔN HỌC
-        function getPPCTTopicsForSubject(period, categoryKey) {
-            const grade = document.getElementById("gradeSelect").value;
-            const customKey = `${grade}_${period}_${categoryKey}`;
-            if (customPPCTStore[customKey] && customPPCTStore[customKey].length > 0) {
-                if (hasMisassignedPPCT(customPPCTStore[customKey], categoryKey)) return [];
-                return customPPCTStore[customKey];
+        // Ưu tiên PPCT thầy/cô tự nạp; không có thì lấy từ PPCT Hub
+        function getOwnPPCT(grade, period, subject) {
+            const keys = [subject];
+            if (subject === "Tự nhiên và Xã hội") keys.push("Khoa học"); // bản cũ lưu TNXH chung với Khoa học
+            for (const name of keys) {
+                const own = customPPCTStore[`${grade}_${period}_${name}`];
+                if (Array.isArray(own) && own.length && !isOldBuiltinPPCT(own)) return own;
             }
-            const stageObj = DEFAULT_PPCT_DATABASE[period] || DEFAULT_PPCT_DATABASE["GK1"];
-            return stageObj[categoryKey] || [];
+            return null;
+        }
+
+        function getPPCTTopicsForSubject(period, categoryKey, gradeOverride) {
+            const grade = gradeOverride || document.getElementById("gradeSelect").value;
+            const own = getOwnPPCT(grade, period, categoryKey);
+            if (own) return hasMisassignedPPCT(own, categoryKey) ? [] : own;
+            return window.PPCTHub ? PPCTHub.dong(grade, period, categoryKey) : [];
+        }
+
+        function hubSourceLabel(grade) {
+            const st = window.PPCTHub && PPCTHub.trangThai(grade);
+            if (!st) return "PPCT Hub (chưa có dữ liệu)";
+            if (st.nguon === "truc_tiep") return "PPCT Hub";
+            return `PPCT Hub, bản dự phòng ngày ${st.luc.split("-").reverse().join("/")}`;
+        }
+
+        function updateHubStatus(message) {
+            const grade = document.getElementById("gradeSelect").value;
+            const st = window.PPCTHub && PPCTHub.trangThai(grade);
+            const text = message || (!st ? "Chưa có dữ liệu PPCT Hub."
+                : st.nguon === "truc_tiep"
+                    ? `Đã kết nối PPCT Hub · Lớp ${grade} · cập nhật lúc ${new Date(st.luc).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`
+                    : `Chưa kết nối được PPCT Hub · Lớp ${grade} đang dùng bản dự phòng ngày ${st.luc.split("-").reverse().join("/")}`);
+            document.querySelectorAll("[data-hub-status]").forEach(el => { el.textContent = text; });
+            document.getElementById("hubBar").dataset.state = message ? "loading" : (st && st.nguon === "truc_tiep" ? "ok" : "backup");
+            const period = document.getElementById("periodSelect").value;
+            const co = window.PPCTHub ? PPCT_SUBJECT_KEYS.filter(m => PPCTHub.dong(grade, period, m).length) : [];
+            const ten = { "Tiếng việt": "Tiếng Việt", "TH-CN (Công nghệ)": "Công nghệ", "Lịch sử và Địa lý": "Lịch sử và Địa lí" };
+const monText = co.length ? `Có bài của ${co.length} môn: ${co.map(m => ten[m] || m).join(", ")}.` : "Kho chưa có bài cho lớp và kì này.";
+            document.getElementById("hubShort").textContent = message ? "Đang tải PPCT Hub…"
+                : st && st.nguon === "truc_tiep" ? `PPCT Hub · Lớp ${grade} · ${co.length} môn` : `PPCT Hub: bản dự phòng · Lớp ${grade}`;
+            const chip = document.getElementById("hubChipMain");
+            chip.title = `${text}. ${monText} Bấm để xem bài đã lấy.`;
+            chip.setAttribute("aria-label", chip.title);
+        }
+
+        // Tải PPCT mới nhất của một lớp. Không tự viết lại nhận xét, vì thầy/cô có thể đã sửa tay.
+        async function refreshHub(grade, manual) {
+            if (!window.PPCTHub) return;
+            grade = String(grade || document.getElementById("gradeSelect").value);
+            const all = () => JSON.stringify(PPCT_SUBJECT_KEYS.map(m => ["GK1", "CK1", "GK2", "CK2"].map(p => PPCTHub.dong(grade, p, m))));
+            const before = all();
+            updateHubStatus("Đang tải PPCT từ PPCT Hub…");
+            const ok = await PPCTHub.tai(grade, manual);
+            updateHubStatus();
+            updatePPCTSummaryBox();
+            const modalOpen = !document.getElementById("modalPPCT").classList.contains("hidden");
+            if (ok && modalOpen && !pendingPPCTImport && document.getElementById("ppctModalGrade").value === grade && before !== all()) loadPPCTModalContent();
+            if (ok && before !== all() && studentsData.length) showToast("PPCT Hub vừa có thay đổi. Bấm \"Cập nhật và viết nhận xét\" để dùng nội dung mới.");
+            else if (manual) showToast(ok ? `Đã tải PPCT lớp ${grade} mới nhất từ PPCT Hub.` : "Chưa kết nối được PPCT Hub. App vẫn dùng bản dự phòng.");
         }
 
         function onGradeOrPeriodChange() {
             updatePPCTSummaryBox();
             regenerateAllComments();
+            refreshHub();
         }
 
         function onTogglePPCT() {
@@ -1835,13 +1981,14 @@
             const activeTargetKey = document.getElementById("activePreviewTarget")?.value || "Tiếng việt";
             const catKey = normalizeSubjectCategory(activeTargetKey);
             const topics = getPPCTTopicsForSubject(period, catKey);
+            updateHubStatus();
             const usePPCT = document.getElementById("usePPCTToggle").checked;
 
-            const hasSavedPPCT = Object.prototype.hasOwnProperty.call(customPPCTStore, `${grade}_${period}_${catKey}`);
-            const sourceLabel = hasSavedPPCT ? "PPCT đã lưu" : "Gợi ý tích hợp — cần đối chiếu với kế hoạch dạy học";
+            const sourceLabel = getOwnPPCT(grade, period, catKey) ? "PPCT thầy/cô đã nạp" : hubSourceLabel(grade);
+            const isNLPC = ["NL_CHUNG", "NL_DACTHU", "PHAM_CHAT"].includes(catKey);
             const summaryText = topics.length > 0
-                ? `${sourceLabel} · ${catKey} (${periodNames[period]}): ${topics[0]}.`
-                : `Chưa có chủ đề PPCT cho Lớp ${grade}, ${periodNames[period]}, ${catKey}.`;
+                ? `${sourceLabel} · ${catKey} (${periodNames[period]}): ${topics.join(" · ")}.`
+                : isNLPC ? "Năng lực, phẩm chất không dùng PPCT." : `PPCT Hub chưa có tên bài môn ${catKey} lớp ${grade}, ${periodNames[period]}. App viết nhận xét chung theo môn.`;
 
             document.getElementById("ppctPreviewSummaryText").innerText = summaryText;
 
@@ -1849,35 +1996,48 @@
             const bannerTextEl = document.getElementById("activeSubjectPPCTText");
             if (usePPCT && topics.length > 0) {
                 bannerEl.classList.remove("hidden");
-                bannerTextEl.innerText = `Nguồn: ${sourceLabel}. Môn ${catKey} (${periodNames[period]}): "${topics[0]}"`;
+                bannerTextEl.innerText = `Nguồn: ${sourceLabel}. Môn ${catKey}, lớp ${grade} (${periodNames[period]}): ${topics.join(" · ")}`;
             } else if (!usePPCT) {
                 bannerTextEl.innerText = "Đang tắt chế độ lồng ghép kiến thức chi tiết từ PPCT.";
             } else {
-                bannerTextEl.innerText = `Đang áp dụng tiêu chí đánh giá ${catKey} chuẩn Thông tư 27.`;
+                bannerTextEl.innerText = summaryText;
             }
             updateFooterStats();
         }
 
         // 8. BỘ SINH LỜI NHẬN XÉT THÔNG MINH KẾT HỢP TỪ KHÓA + PPCT + PHONG CÁCH
+        // Nhận môn từ tên sheet; không nhận ra thì trả về null
+        function matchSubject(name) {
+            const s = String(name || "").normalize("NFC").toLowerCase();
+            if (/tiếng việt|tieng viet/.test(s)) return "Tiếng việt";
+            if (/đạo đức|dao duc/.test(s)) return "Đạo đức";
+            if (/tự nhiên|tnxh|tn&xh|tn-xh/.test(s)) return "Tự nhiên và Xã hội";
+            if (/khoa học/.test(s)) return "Khoa học";
+            if (/lịch sử|địa l[ýí]|ls&đl|lsđl/.test(s)) return "Lịch sử và Địa lý";
+            if (/công nghệ/.test(s)) return "TH-CN (Công nghệ)";
+            if (/tin học/.test(s)) return "Tin học";
+            if (/th-cn/.test(s)) return "TH-CN (Công nghệ)";
+            if (/âm nhạc/.test(s)) return "Âm nhạc";
+            if (/m[ĩỹ] thuật/.test(s)) return "Mĩ thuật";
+            if (/thể chất|gdtc|thể dục/.test(s)) return "Giáo dục thể chất";
+            if (/trải nghiệm|hđtn/.test(s)) return "Hoạt động trải nghiệm";
+            if (/toán|toan/.test(s)) return "Toán";
+            return null;
+        }
+
         function normalizeSubjectCategory(sheetName) {
-            const s = String(sheetName || "").toLowerCase();
-            if (s.includes("tiếng việt") || s.includes("tieng viet")) return "Tiếng việt";
-            if (s.includes("toán") || s.includes("toan")) return "Toán";
-            if (s.includes("đạo đức") || s.includes("dao duc")) return "Đạo đức";
-            if (s.includes("khoa học") || s.includes("tự nhiên") || s.includes("tnxh")) return "Khoa học";
-            if (s.includes("lịch sử") || s.includes("địa lý")) return "Lịch sử và Địa lý";
-            if (s.includes("công nghệ") || s.includes("tin học") || s.includes("th-cn")) return "TH-CN (Công nghệ)";
-            if (s.includes("trải nghiệm") || s.includes("hđtn")) return "Hoạt động trải nghiệm";
-            if (s === "nl_chung") return "NL_CHUNG";
-            if (s === "nl_dacthu") return "NL_DACTHU";
-            if (s === "pham_chat") return "PHAM_CHAT";
-            return "Hoạt động trải nghiệm";
+            const raw = String(sheetName || "").toLowerCase();
+            if (raw === "nl_chung") return "NL_CHUNG";
+            if (raw === "nl_dacthu") return "NL_DACTHU";
+            if (raw === "pham_chat") return "PHAM_CHAT";
+            return matchSubject(sheetName) || "MON_KHAC";
         }
 
         function extractMatchedPhrasesFromKeywords(keywordsStr, categoryKey) {
             if (!keywordsStr || !keywordsStr.trim()) return [];
             const lowerKw = keywordsStr.toLowerCase();
             const matchedPhrases = [];
+            if (categoryKey === "Tự nhiên và Xã hội") categoryKey = "Khoa học"; // dùng chung cụm từ khóa
             for (const rule of SMART_KEYWORD_RULES) {
                 const hit = rule.triggers.some(t => lowerKw.includes(t));
                 if (hit && rule.targets.includes(categoryKey) && rule.phrases[categoryKey]) {
@@ -1961,15 +2121,36 @@
         };
         const FREE_TOPIC_C = ["cần ôn tập thêm các nội dung đã học trong giai đoạn này", "cần chăm chỉ luyện tập để nắm vững các nội dung đã học"];
 
+        // Cụm thầy/cô tự gõ thường viết theo mức tốt; học sinh mức H cần lời nhẹ hơn
+        function softenForH(text) {
+            return String(text).replace(/^(nắm vững|nắm chắc|hiểu rõ)/i, "nắm được").replace(/\s+(thành thạo|xuất sắc|lưu loát|chính xác|linh hoạt)(?=[\s,.]|$)/gi, "")
+                .replace(/^(vận dụng|sử dụng|thực hiện|đọc hiểu|nhận biết|xác định|trình bày|thực hành|hoàn thành)\s+tốt/i, "bước đầu $1");
+        }
+
         // Khi không có PPCT: ý chính theo môn
         const SUBJECT_LABELS = {
             "Tiếng việt": "Tiếng Việt", "Toán": "Toán", "Đạo đức": "Đạo đức", "Khoa học": "Khoa học",
-            "Lịch sử và Địa lý": "Lịch sử và Địa lí", "TH-CN (Công nghệ)": "Tin học và Công nghệ"
+            "Tự nhiên và Xã hội": "Tự nhiên và Xã hội", "Lịch sử và Địa lý": "Lịch sử và Địa lí", "TH-CN (Công nghệ)": "Công nghệ",
+            "Tin học": "Tin học", "Âm nhạc": "Âm nhạc", "Mĩ thuật": "Mĩ thuật", "Giáo dục thể chất": "Giáo dục thể chất"
         };
         const SUBJECT_ONLY_BODIES = {
             "Hoạt động trải nghiệm": {
                 T: ["tích cực tham gia các hoạt động trải nghiệm", "hào hứng tham gia các hoạt động của lớp và của trường"],
-                H: ["tham gia đầy đủ các hoạt động trải nghiệm", "thực hiện được các nhiệm vụ trong hoạt động trải nghiệm"]
+                H: ["tham gia đầy đủ các hoạt động trải nghiệm", "thực hiện được các nhiệm vụ trong hoạt động trải nghiệm"],
+                C: ["cần tích cực hơn khi tham gia các hoạt động trải nghiệm", "cần mạnh dạn hơn khi hoạt động cùng các bạn"]
+            },
+            "Đạo đức": {
+                T: ["hiểu bài và thực hiện tốt các chuẩn mực đã học", "biết vận dụng bài học vào việc làm hằng ngày"],
+                H: ["hiểu được nội dung bài học và bước đầu biết vận dụng", "thực hiện được những việc làm đơn giản đã học"],
+                C: ["cần chú ý hơn trong giờ học và thực hành thêm các bài đã học", "cần cố gắng vận dụng bài học vào việc làm hằng ngày"]
+            },
+            "Mĩ thuật": {
+                T: ["sáng tạo khi làm bài, phối hợp màu sắc hài hòa", "hoàn thành tốt sản phẩm mĩ thuật, bố cục cân đối", "biết dùng đường nét, màu sắc để thể hiện ý tưởng"],
+                H: ["hoàn thành được sản phẩm mĩ thuật theo yêu cầu", "biết phối hợp màu sắc ở mức cơ bản"],
+                C: ["cần kiên trì hơn để hoàn thành sản phẩm mĩ thuật", "cần luyện thêm cách vẽ và tô màu"]
+            },
+            "MON_KHAC": {
+                T: ["học tập tích cực, nắm chắc nội dung bài học"], H: ["hoàn thành yêu cầu của môn học"], C: ["cần cố gắng hơn và ôn lại các nội dung đã học"]
             }
         };
         const SUBJECT_ONLY_TEMPLATES = {
@@ -1994,6 +2175,19 @@
             "Khoa học": {
                 T: ["ham tìm tòi, quan sát tốt", "biết giải thích các hiện tượng quen thuộc", "biết liên hệ bài học với thực tế"],
                 H: ["bước đầu giải thích được các hiện tượng quen thuộc", "cần mạnh dạn phát biểu hơn"]
+            },
+            "Tự nhiên và Xã hội": {
+                T: ["ham tìm tòi, quan sát tốt", "biết liên hệ bài học với cuộc sống hằng ngày", "mạnh dạn phát biểu"],
+                H: ["biết quan sát và trả lời câu hỏi đơn giản", "cần mạnh dạn phát biểu hơn"]
+            },
+            "Âm nhạc": {
+                T: ["tự tin khi biểu diễn", "biết kết hợp vỗ tay, vận động theo nhạc"], H: ["cần tự tin hơn khi biểu diễn"]
+            },
+            "Mĩ thuật": {
+                T: ["mạnh dạn chia sẻ về sản phẩm của mình", "biết giữ gìn đồ dùng, vệ sinh sạch sẽ"], H: ["cần mạnh dạn sáng tạo hơn"]
+            },
+            "Giáo dục thể chất": {
+                T: ["nhanh nhẹn, tích cực tập luyện", "có ý thức kỉ luật khi luyện tập"], H: ["cần tập luyện đều hơn"]
             },
             "Lịch sử và Địa lý": {
                 T: ["biết sử dụng tranh ảnh, lược đồ", "trình bày được các sự kiện chính", "ghi nhớ tốt nội dung bài"],
@@ -2046,12 +2240,33 @@
             return { label: m[1].trim(), items: m[2].split(/\s*;\s*/).filter(Boolean) };
         }
 
-        const TV_STRANDS = { doc: /^đọc$/i, ltvc: /^luyện từ và câu$/i, viet: /^viết$/i, noi: /^nói và nghe$/i };
+        const TV_STRANDS = { doc: /^đọc$/i, ltvc: /^luyện từ và câu$/i, viet: /^viết$/i, noi: /^nói và nghe$/i, van: /^học vần$/i, chinhTa: /^chính tả/i };
 
         const TV_READING = {
             T: ["đọc to, rõ ràng, lưu loát và hiểu nội dung bài đọc", "đọc diễn cảm, trả lời đúng trọng tâm các câu hỏi đọc hiểu", "đọc trôi chảy, biết ngắt nghỉ đúng và nêu được ý chính của bài", "đọc hiểu tốt, biết liên hệ nội dung bài đọc với thực tế"],
             H: ["đọc được bài và trả lời được các câu hỏi cơ bản", "đọc tương đối trôi chảy, hiểu được nội dung chính của bài", "đọc đúng các bài đọc, cần đọc diễn cảm hơn"],
             C: ["cần luyện đọc thêm ở nhà để đọc lưu loát hơn", "đọc còn chậm, cần chú ý ngắt nghỉ và hiểu nội dung bài"]
+        };
+        // Lớp 1–3 dùng lời nhận xét đọc phù hợp lứa tuổi
+        const TV_READING_1 = {
+            T: ["đọc to, rõ ràng, đúng tiếng", "đọc trơn được câu, đoạn ngắn", "đọc đúng và hiểu nội dung bài đọc ngắn"],
+            H: ["đọc được các tiếng, từ và câu ngắn đã học", "đọc được bài, tốc độ còn hơi chậm"],
+            C: ["đọc còn chậm, cần luyện đọc thêm ở nhà", "cần luyện đọc thêm các tiếng, từ đã học"]
+        };
+        const TV_READING_23 = {
+            T: ["đọc to, rõ ràng, lưu loát và hiểu nội dung bài đọc", "đọc trôi chảy, biết ngắt nghỉ đúng chỗ", "đọc tốt, trả lời đúng các câu hỏi về bài đọc"],
+            H: ["đọc được bài và trả lời được các câu hỏi đơn giản", "đọc đúng, cần luyện đọc lưu loát hơn"],
+            C: ["cần luyện đọc thêm ở nhà để đọc lưu loát hơn", "đọc còn chậm, cần chú ý ngắt nghỉ đúng chỗ"]
+        };
+        const TV_PHONICS = {
+            T: ["đọc đúng, viết đúng các tiếng có {a}", "nhận biết nhanh và đọc trơn các tiếng có {a}"],
+            H: ["đọc được các tiếng có {a}", "nhận biết được {a}, cần đọc nhanh hơn"],
+            C: ["cần luyện đọc, luyện viết thêm các tiếng có {a}", "còn nhầm khi đọc {a}, cần ôn lại thêm"]
+        };
+        const TV_SPELLING = {
+            T: ["viết đúng chính tả, chữ viết đều, rõ nét", "chữ viết sạch đẹp, ít mắc lỗi chính tả"],
+            H: ["viết được bài chính tả, cần viết đều nét hơn", "chữ viết khá rõ, cần chú ý lỗi chính tả"],
+            C: ["cần rèn thêm chữ viết và chính tả", "viết còn sai chính tả, cần luyện viết thêm"]
         };
         const TV_SPEAKING = {
             T: ["mạnh dạn, tự tin khi nói và nghe trước lớp", "biết kể chuyện, trao đổi ý kiến rõ ràng cùng bạn"],
@@ -2069,7 +2284,7 @@
             C: ["cần ôn lại {a}"]
         };
         const TV_WRITING = {
-            T: ["biết {a} rõ ràng, mạch lạc", "{a} đúng yêu cầu, diễn đạt giàu hình ảnh", "{a} đúng bố cục, dùng từ chính xác"],
+            T: ["biết {a} rõ ràng, mạch lạc", "{a} đúng yêu cầu, diễn đạt rõ ý", "{a} đúng bố cục, dùng từ chính xác"],
             H: ["bước đầu biết {a}", "{a} được theo yêu cầu, cần diễn đạt mạch lạc hơn"],
             C: ["cần rèn thêm kĩ năng {a}", "chưa {a} được theo yêu cầu, cần luyện thêm"]
         };
@@ -2095,6 +2310,11 @@
                 H: ["nắm được kiến thức cơ bản về {a}", "làm được các bài tập cơ bản về {a}", "hiểu được nội dung bài học về {a}"],
                 C: ["cần ôn tập thêm về {a}", "chưa nắm chắc kiến thức về {a}, cần được hướng dẫn thêm", "cần luyện tập thêm các bài về {a}"]
             },
+            "Tự nhiên và Xã hội": {
+                T: ["hiểu rõ bài học về {a}", "nắm chắc bài học về {a} và biết liên hệ với cuộc sống", "nói được nhiều hiểu biết của mình về {a}"],
+                H: ["nắm được nội dung cơ bản của bài học về {a}", "kể được một số điều đã học về {a}"],
+                C: ["cần quan sát và ghi nhớ thêm về {a}", "cần ôn lại bài học về {a}"]
+            },
             "Khoa học": {
                 T: ["hiểu rõ {a}", "nắm vững kiến thức về {a} và biết liên hệ với thực tế", "biết giải thích các hiện tượng liên quan đến {a}"],
                 H: ["nắm được kiến thức cơ bản về {a}", "hiểu được một số nội dung về {a}"],
@@ -2110,6 +2330,11 @@
                 H: ["nắm được kiến thức cơ bản về {a}", "thực hành được các nội dung cơ bản về {a}"],
                 C: ["cần luyện tập thêm các thao tác về {a}", "chưa nắm chắc nội dung về {a}, cần hướng dẫn thêm"]
             },
+            "Giáo dục thể chất": {
+                T: ["thực hiện đúng, nhịp nhàng {a}", "nắm chắc và thực hiện tốt {a}"],
+                H: ["thực hiện được {a}", "bước đầu thực hiện được {a}, cần tập đều hơn"],
+                C: ["cần tập luyện thêm {a}", "thực hiện {a} chưa đều, cần luyện tập thêm"]
+            },
             "Đạo đức": {
                 T: ["hiểu và thực hiện tốt việc {a}", "có ý thức {a} trong cuộc sống hằng ngày", "biết vận dụng bài học về {a} vào việc làm cụ thể"],
                 H: ["hiểu được ý nghĩa của việc {a}", "bước đầu thực hiện được việc {a}"],
@@ -2122,16 +2347,56 @@
             }
         };
 
+        // Nội dung bắt đầu bằng việc làm: "so sánh phân số", "gieo hạt..." cần lời dẫn khác với "kiến thức về ..."
+        const ACTION_RE = /^(giải|so sánh|tìm|làm tròn|nhân|chia|cộng|trừ|rút gọn|quy đồng|vẽ|tính|xem|viết|đọc|gấp|giảm|thu thập|phân loại|xác định|tách số|thực hành|sử dụng|chăm sóc|bảo vệ|giữ|phòng tránh|gieo|trồng|làm|lắp ghép|lắp ráp|thiết kế|tham gia|ăn|vận động|tự|luyện tập|chào đón|biết ơn|kính yêu|yêu|lễ phép|tôn trọng|cảm thông|quan tâm|thiết lập|duy trì|quý trọng|thực hiện|vượt|đi học|học|tắm|không|nhặt|biết|điều chỉnh|suy nghĩ|thể hiện|cân bằng|đặt câu hỏi|chủ động|gắn kết|chi tiêu|tiết kiệm|kết nối|ứng xử|xây dựng|khảo sát|lập|sắp xếp|rèn|chia sẻ|lựa chọn|đền ơn|thân thiện|phấn đấu|vun đắp|chuẩn bị|chung tay|tự hào|khéo tay|nhận diện|làm quen)(?=[\s,]|$)/i;
+        const isAction = x => ACTION_RE.test(x) && !/^(học vần|yếu tố|tính chất|biết đổi|tìm hiểu thực trạng)/i.test(x);
+        const ACTION_TEMPLATES = {
+            "Toán": {
+                T: ["biết {a} nhanh và chính xác", "biết {a} thành thạo", "nắm chắc cách {a} và vận dụng tốt vào bài tập"],
+                H: ["bước đầu biết {a}", "nắm được cách {a}, cần luyện tập thêm để nhanh hơn", "biết cách {a} trong những bài đơn giản"],
+                C: ["cần luyện tập thêm cách {a}", "còn lúng túng khi {a}, cần được hướng dẫn thêm"]
+            },
+            "Hoạt động trải nghiệm": {
+                T: ["biết {a} và tích cực tham gia hoạt động cùng các bạn", "chủ động tham gia hoạt động, biết {a}", "có ý thức {a} trong cuộc sống hằng ngày"],
+                H: ["bước đầu biết {a}", "tham gia đầy đủ các hoạt động, bước đầu biết {a}"],
+                C: ["cần tích cực hơn khi tham gia hoạt động và tập {a}", "cần được động viên thêm để biết {a}"]
+            },
+            default: {
+                T: ["biết {a} đúng cách", "nắm chắc cách {a} và vận dụng tốt vào thực tế", "có ý thức {a}"],
+                H: ["bước đầu biết cách {a}", "biết {a} theo hướng dẫn"],
+                C: ["cần luyện tập thêm cách {a}", "cần ghi nhớ thêm cách {a}"]
+            },
+            "TH-CN (Công nghệ)": {
+                T: ["biết {a} đúng hướng dẫn, cẩn thận", "nắm chắc cách {a} và thực hành khéo léo"],
+                H: ["bước đầu biết cách {a}", "biết {a} theo hướng dẫn"],
+                C: ["cần luyện tập thêm cách {a}", "còn lúng túng khi {a}, cần được hướng dẫn thêm"]
+            }
+        };
+        const SONG_TEMPLATES = {
+            T: ["hát đúng giai điệu và thuộc lời bài “{a}”", "hát tự tin, đúng nhịp bài “{a}”", "biết hát kết hợp gõ đệm bài “{a}”"],
+            H: ["hát được bài “{a}”", "thuộc lời bài “{a}”, cần hát đúng nhịp hơn"],
+            C: ["cần luyện hát thêm bài “{a}”", "cần học thuộc lời và hát đúng nhịp bài “{a}”"]
+        };
+
         function joinItems(items) {
             return items.length > 1 ? `${items[0]} và ${items[1]}` : (items[0] || "");
         }
 
         // Tiếng Việt: kết hợp đọc với luyện từ và câu hoặc viết, theo đúng mạch trong PPCT
-        function buildTiengVietBody(levelKey, entries, pick) {
+        function buildTiengVietBody(levelKey, entries, pick, grade) {
             const find = re => entries.find(e => re.test(e.label));
             const ltvc = find(TV_STRANDS.ltvc), viet = find(TV_STRANDS.viet), noi = find(TV_STRANDS.noi);
-            const parts = [pick(TV_READING[levelKey], "tv-doc")];
+            const reading = grade === 1 ? TV_READING_1 : (grade <= 3 ? TV_READING_23 : TV_READING);
+            const van = find(TV_STRANDS.van), chinhTa = find(TV_STRANDS.chinhTa);
+            if (van) {
+                const item = pick(van.items, "tv-van-item");
+                const main = pick(TV_PHONICS[levelKey], "tv-van").replace(/\{a\}/g, item);
+                if (levelKey === "C") return main;
+                return `${main}, ${pick(levelKey === "T" ? ["đọc to, rõ ràng", "viết chữ đều nét", "mạnh dạn đọc bài trước lớp"] : ["cần luyện viết đều nét hơn", "cần đọc to, rõ hơn"], "tv-van2")}`;
+            }
+            const parts = [pick(reading[levelKey], "tv-doc")];
             const options = [];
+            if (chinhTa || grade === 1) options.push(() => pick(TV_SPELLING[levelKey], "tv-ct"));
             if (ltvc) {
                 const items = ltvc.items.map(cleanKnowledgeItem).filter(x => x && !/^mở rộng vốn từ/i.test(x));
                 if (items.length) options.push(() => {
@@ -2150,18 +2415,42 @@
             }
             if (noi) options.push(() => pick(TV_SPEAKING[levelKey], "tv-noi"));
             if (options.length) parts.push(pick(options, "tv-part")());
-            return parts.join(", ");
+            // "viết thư được theo yêu cầu" -> "viết được thư theo yêu cầu"
+            return parts.join(", ")
+                .replace(/viết ([^,]+?) được theo yêu cầu/, "viết được $1 theo yêu cầu")
+                .replace(/(lập|tìm) ([^,]+?) được theo gợi ý/, "$1 được $2 theo gợi ý");
         }
 
         // Ý chính về kiến thức, bắt đầu bằng động từ (không có chữ "Em"); trả về "" nếu không có gì để nói
-        function buildKnowledgeBody(levelKey, cat, topics, pick) {
+        function buildKnowledgeBody(levelKey, cat, topics, pick, grade = 4) {
             const entries = (topics || []).map(parsePPCTLine).filter(Boolean);
             if (entries.length) {
                 if (cat === "Tiếng việt") {
                     const hasStrand = entries.some(e => Object.values(TV_STRANDS).some(re => re.test(e.label)));
-                    if (hasStrand) return { text: buildTiengVietBody(levelKey, entries, pick), skipSkill: true };
+                    if (hasStrand) return { text: buildTiengVietBody(levelKey, entries, pick, grade), skipSkill: true };
                     // PPCT cũ chỉ có tên bài đọc: viết theo kĩ năng đọc, không nêu tên bài
                     return { text: pick(TV_READING[levelKey], "tv-doc"), skipSkill: false };
+                }
+                if (cat === "Âm nhạc") {
+                    const hat = entries.find(e => /^hát$/i.test(e.label));
+                    if (hat) return { text: pick(SONG_TEMPLATES[levelKey], "body").replace(/\{a\}/g, pick(hat.items, "item1")), skipSkill: false };
+                    return buildKnowledgeBody(levelKey, cat, [], pick, grade);
+                }
+                if (cat === "Mĩ thuật" || cat === "Tin học") return buildKnowledgeBody(levelKey, cat, [], pick, grade);
+                // Dòng "Tuần n: ..." là danh sách bài: chọn từng bài. HĐTN chỉ lấy bài nói rõ việc làm.
+                // Mức C tránh các bài dễ thành lời quy lỗi hoặc gây hiểu lầm (không nói dối, phòng tránh xâm hại...).
+                const byWeek = entries.every(e => /^tuần\s*\d+$/i.test(e.label));
+                if (byWeek) {
+                    let pool = entries.flatMap(e => e.items.map(cleanKnowledgeItem)).filter(Boolean);
+                    if (cat === "Hoạt động trải nghiệm") pool = pool.filter(isAction);
+                    if (levelKey === "C") {
+                        pool = pool.filter(x => !/^(không|nhặt|biết nhận)|xâm hại|bắt nạt|bắt cóc|dậy thì|nam và nữ/i.test(x));
+                    }
+                    if (!pool.length) return buildKnowledgeBody(levelKey, cat, [], pick, grade);
+                    const item = pick(pool, "item1");
+                    const set = isAction(item) && !["Đạo đức", "Giáo dục thể chất"].includes(cat) ? (ACTION_TEMPLATES[cat] || ACTION_TEMPLATES.default) : (KNOWLEDGE_TEMPLATES[cat] || KNOWLEDGE_TEMPLATES.default);
+                    const text = pick(set[levelKey], "body").replace(/\{a\}/g, item).replace(/biết biết/g, "biết").replace(/cách thực hành/g, "cách");
+                    return { text, skipSkill: false };
                 }
                 const entry = pick(entries, "entry");
                 const items = Array.from(new Set(entry.items.map(cleanKnowledgeItem).filter(x => x && !isGenericPPCTName(x) && !isReviewPPCTTopic(x) && !/chủ đề|chủ điểm|^ôn tập/i.test(x))));
@@ -2175,10 +2464,10 @@
             }
             const topic = (topics && topics.length) ? pick(topics, "topic") : "";
             if (topic) {
-                return { text: levelKey === "C" ? pick(FREE_TOPIC_C, "body") : pick(FREE_TOPIC_LEADS[levelKey], "lead") + topic, skipSkill: false };
+                return { text: levelKey === "C" ? pick(FREE_TOPIC_C, "body") : pick(FREE_TOPIC_LEADS[levelKey], "lead") + (levelKey === "H" ? softenForH(topic) : topic), skipSkill: false };
             }
-            if (levelKey === "C") return { text: "", skipSkill: false };
             const special = SUBJECT_ONLY_BODIES[cat];
+            if (levelKey === "C" && !(special && special.C)) return { text: "", skipSkill: false };
             if (special) return { text: pick(special[levelKey], "body"), skipSkill: false };
             return { text: pick(SUBJECT_ONLY_TEMPLATES[levelKey], "body").replace(/\{subj\}/g, SUBJECT_LABELS[cat] || cat), skipSkill: false };
         }
@@ -2194,6 +2483,7 @@
             const categoryKey = normalizeSubjectCategory(targetKey);
             const style = document.getElementById("styleSelect").value;
             const period = document.getElementById("periodSelect").value;
+            const grade = Number(document.getElementById("gradeSelect").value) || 4;
             const usePPCT = document.getElementById("usePPCTToggle").checked;
             const isNLPCTarget = ["NL_CHUNG", "NL_DACTHU", "PHAM_CHAT"].includes(categoryKey);
             // Chuẩn hóa mã mức đạt: T (Tốt/Hoàn thành tốt), H hoặc Đ (Hoàn thành/Đạt), C (Chưa hoàn thành/Cần cố gắng)
@@ -2209,15 +2499,17 @@
 
             // 2. Kiến thức PPCT của môn và giai đoạn hiện tại (chỉ áp dụng cho môn học)
             const ppctTopics = (usePPCT && !isNLPCTarget) ? getPPCTTopicsForSubject(period, categoryKey) : [];
-            const knowledgeInfo = isNLPCTarget ? { text: "", skipSkill: false } : buildKnowledgeBody(levelKey, categoryKey, ppctTopics, pick);
+            const knowledgeInfo = isNLPCTarget ? { text: "", skipSkill: false } : buildKnowledgeBody(levelKey, categoryKey, ppctTopics, pick, grade);
             const knowledge = knowledgeInfo.text;
 
             // 3. Câu nền từ ngân hàng mẫu (của giáo viên nếu có, nếu không dùng kho mặc định)
             let basePool = [];
-            if (customCommentBank[categoryKey] && customCommentBank[categoryKey].length > 0) {
-                basePool = customCommentBank[categoryKey];
+            // TNXH trước đây lưu chung với Khoa học: vẫn dùng được mẫu câu thầy/cô đã nạp
+            const ownBank = customCommentBank[categoryKey] || (categoryKey === "Tự nhiên và Xã hội" ? customCommentBank["Khoa học"] : null);
+            if (ownBank && ownBank.length > 0) {
+                basePool = ownBank;
             } else {
-                const catObj = DEFAULT_COMMENT_BANK[categoryKey] || DEFAULT_COMMENT_BANK["Hoạt động trải nghiệm"];
+                const catObj = DEFAULT_COMMENT_BANK[categoryKey] || DEFAULT_COMMENT_BANK["MON_KHAC"];
                 basePool = catObj[bankKey] || catObj["HTT"];
             }
             const baseSentence = () => pick(basePool, "base");
@@ -2235,7 +2527,7 @@
                     ? `Em ${kwText}${connector}${knowledge}.`
                     : `Em ${kwText}. ${baseSentence().split(".")[0]}.`;
             } else if (knowledge) {
-                const skills = (SUBJECT_SKILLS[categoryKey] || {})[levelKey];
+                const skills = ((SUBJECT_SKILLS[categoryKey] || {})[levelKey] || []).filter(sk => grade > 2 || !/lời văn|bài giải/.test(sk));
                 // Bỏ điểm nổi bật trùng ý với câu chính (ví dụ cùng "biết giải thích")
                 const SAME_IDEA = ["vận dụng", "giải thích", "trình bày", "thực hành", "đọc", "viết", "tính toán", "phát biểu"];
                 const freshSkills = (skills || []).filter(sk => !knowledge.includes(sk.split(" ").slice(0, 2).join(" ")) &&
@@ -3035,21 +3327,65 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             setPPCTImportFeedback("Đã tải khung JSON theo lớp/kỳ/môn đang chọn. Điền topics bằng nội dung PPCT thật; khung mẫu không chứa sẵn bài học.");
         }
 
-        let deferredInstallPrompt = null;
-        window.addEventListener("beforeinstallprompt", event => {
-            event.preventDefault();
-            deferredInstallPrompt = event;
+        let appAlreadyInstalled = false;
+        window.addEventListener("appinstalled", () => {
+            window.installPrompt = null;
+            document.getElementById("btnInstallApp").classList.add("hidden");
+            closeModal("modalInstall");
+            showToast("Đã cài app. Mở app từ biểu tượng trên màn hình.");
         });
+        if (navigator.getInstalledRelatedApps) {
+            navigator.getInstalledRelatedApps().then(apps => { appAlreadyInstalled = apps.length > 0; }).catch(() => { /* trình duyệt không hỗ trợ */ });
+        }
 
+        function waitForInstallPrompt(ms) {
+            if (window.installPrompt) return Promise.resolve(window.installPrompt);
+            return new Promise(resolve => {
+                const timer = setTimeout(() => resolve(null), ms);
+                window.addEventListener("install-ready", () => { clearTimeout(timer); resolve(window.installPrompt); }, { once: true });
+            });
+        }
+
+        // Mở từ biểu tượng trên màn hình rồi thì không cần nút tải nữa
+        function isRunningAsApp() {
+            return navigator.standalone === true || ["standalone", "minimal-ui", "window-controls-overlay"].some(m => window.matchMedia(`(display-mode: ${m})`).matches);
+        }
+
+        function installGuide() {
+            const ua = navigator.userAgent;
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+            if (isIOS) return { steps: ["Bấm nút Chia sẻ (ô vuông có mũi tên đi lên) của trình duyệt.", "Kéo xuống, chọn “Thêm vào MH chính” (Add to Home Screen).", "Bấm “Thêm”. Biểu tượng app sẽ hiện ngoài màn hình."], note: "Nếu không thấy mục này, hãy mở trang bằng Safari." };
+            if (/Android/i.test(ua)) return { steps: ["Bấm nút ⋮ ở góc trên bên phải trình duyệt.", "Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.", "Bấm “Cài đặt”. Biểu tượng app sẽ hiện ngoài màn hình."], note: "Nếu đang mở trong Zalo hoặc Facebook, hãy mở lại trang bằng Chrome." };
+            return { steps: ["Mở trang này bằng Chrome hoặc Edge.", "Chrome: bấm ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng. Edge: bấm ⋯ → Ứng dụng → Cài đặt trang web này dưới dạng ứng dụng.", "Bấm “Cài đặt”, rồi chọn tạo lối tắt trên màn hình nếu trình duyệt hỏi."], note: "Nếu máy đã cài app rồi, trình duyệt không hiện hộp cài nữa; thầy/cô mở app từ biểu tượng trên màn hình." };
+        }
+
+        // Bấm là cài: hộp cài của trình duyệt hiện ngay. Chỉ hiện hướng dẫn khi trình duyệt không cho cài bằng nút (iPhone).
         async function installApp() {
-            if (deferredInstallPrompt) {
-                const prompt = deferredInstallPrompt;
-                deferredInstallPrompt = null;
-                await prompt.prompt();
-                await prompt.userChoice;
-            } else {
-                showToast("Trong Edge/Chrome: mở menu ⋯ → Ứng dụng / Cài đặt trang này làm ứng dụng. Chọn tạo lối tắt trên màn hình khi trình duyệt đề nghị.");
+            const ua = navigator.userAgent;
+            const canPrompt = "onbeforeinstallprompt" in window;
+            let prompt = window.installPrompt;
+            if (!prompt && canPrompt && !appAlreadyInstalled) prompt = await waitForInstallPrompt(1500);
+            if (prompt) {
+                window.installPrompt = null;
+                try {
+                    await prompt.prompt();
+                    await prompt.userChoice;
+                    return;
+                } catch (_) { /* lời mời đã hết hạn: chuyển sang hướng dẫn */ }
             }
+            if (appAlreadyInstalled) {
+                showToast("Máy này đã cài app rồi. Mở app từ biểu tượng Nhận xét HS trên màn hình.");
+                return;
+            }
+            const guide = installGuide();
+            document.getElementById("installSteps").innerHTML = guide.steps.map(x => `<li>${escapeHtml(x)}</li>`).join("");
+            document.getElementById("installNote").textContent = guide.note;
+            // Zalo, Facebook trên Android không cho cài: mở thẳng sang Chrome
+            const openChrome = document.getElementById("installOpenChrome");
+            const inApp = /Android/i.test(ua) && /Zalo|FBAN|FBAV|FB_IAB|Instagram/i.test(ua);
+            openChrome.classList.toggle("hidden", !inApp);
+            if (inApp) openChrome.href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+            openModal("modalInstall");
         }
 
         function setPPCTImportFeedback(message, isError = false) {
@@ -3286,7 +3622,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
 
         // Sao lưu toàn bộ PPCT đã nạp ra một file JSON, nạp lại được trên máy khác
         const PPCT_BACKUP_TYPE = "thaykhaiedu-ppct-backup";
-        const PPCT_SUBJECT_KEYS = ["Tiếng việt", "Toán", "Đạo đức", "Khoa học", "Lịch sử và Địa lý", "TH-CN (Công nghệ)", "Hoạt động trải nghiệm"];
+        const PPCT_SUBJECT_KEYS = ["Tiếng việt", "Toán", "Đạo đức", "Tự nhiên và Xã hội", "Khoa học", "Lịch sử và Địa lý", "TH-CN (Công nghệ)", "Tin học", "Âm nhạc", "Mĩ thuật", "Giáo dục thể chất", "Hoạt động trải nghiệm"];
 
         function buildPPCTBackup() {
             const store = {};
@@ -3457,6 +3793,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             }
         }
 
+        const hubTried = new Set(); // mỗi lớp chỉ tự thử tải một lần khi mở bảng PPCT
         function loadPPCTModalContent() {
             const grade = document.getElementById("ppctModalGrade").value;
             const period = document.getElementById("ppctModalPeriod").value;
@@ -3472,9 +3809,15 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                 document.getElementById("ppctModalTextarea").value = "";
                 setPPCTImportFeedback(`PPCT cũ của ${subj} chứa ba câu mẫu Toán về phân số. Đã tạm ngừng sử dụng và không trình bày thành kiến thức ${subj}. Nhập nội dung đúng; bản cũ vẫn được giữ để đối chiếu.`, true);
             } else {
-                const list = saved || ((DEFAULT_PPCT_DATABASE[period] && DEFAULT_PPCT_DATABASE[period][subj]) || []);
+                const list = getPPCTTopicsForSubject(period, subj, grade);
                 document.getElementById("ppctModalTextarea").value = list.join("\n");
             }
+            const y = window.PPCTHub ? PPCTHub.yccd(grade, period, subj) : { ds: [] };
+            document.getElementById("hubYccdSummary").textContent = y.ds.length
+                ? `Yêu cầu cần đạt để tham khảo (${y.ds.length} mục đã duyệt${y.caNam ? ", tính cho cả năm" : ""})`
+                : "PPCT Hub chưa có yêu cầu cần đạt đã duyệt cho mục này";
+            document.getElementById("hubYccdList").innerHTML = y.ds.map(x => `<li>${escapeHtml(x)}</li>`).join("");
+            if (window.PPCTHub && (PPCTHub.trangThai(grade) || {}).nguon !== "truc_tiep" && !hubTried.has(grade)) { hubTried.add(grade); refreshHub(grade); }
             if (pendingPPCTImport && pendingPPCTImport.key !== key) {
                 setPPCTImportFeedback(`Có bản nháp "${pendingPPCTImport.fileName}" cho Lớp ${pendingPPCTImport.grade} · ${pendingPPCTImport.period} · ${pendingPPCTImport.subject}. Chọn lại đúng mục hoặc hủy bản nháp; chưa được áp dụng sang mục khác.`, true);
             }
@@ -3499,7 +3842,10 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                 setPPCTImportFeedback("CHƯA LƯU: kiểm tra đúng lớp, kỳ, môn của bản nháp, điền nội dung và tích xác nhận trước khi áp dụng.", true);
                 return;
             }
-            customPPCTStore[key] = lines;
+            // Không sửa gì so với PPCT Hub thì không lưu bản riêng, để còn nhận cập nhật từ kho
+            const hubLines = window.PPCTHub ? PPCTHub.dong(grade, period, subj) : [];
+            if (lines.length && lines.join("\n") !== hubLines.join("\n")) customPPCTStore[key] = lines;
+            else delete customPPCTStore[key];
             localStorage.setItem("THAYKHAIEDU_PPCT_STORE", JSON.stringify(customPPCTStore));
             pendingPPCTImport = null;
             document.getElementById("ppctReviewPanel").classList.add("hidden");
@@ -3515,6 +3861,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
         }
 
         function resetPPCTData() {
+            if (Object.keys(customPPCTStore).length && !confirm("Xóa toàn bộ PPCT thầy/cô đã tự nạp trên máy này và dùng PPCT Hub? Nên sao lưu trước nếu còn cần.")) return;
             pendingPPCTImport = null;
             document.getElementById("ppctReviewPanel").classList.add("hidden");
             document.getElementById("ppctContextConfirmed").checked = false;
@@ -3523,7 +3870,7 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             loadPPCTModalContent();
             updatePPCTSummaryBox();
             regenerateAllComments();
-            showToast("Đã khôi phục kho Phân phối chương trình chuẩn mặc định!");
+            showToast("Đã chuyển sang dùng PPCT Hub cho tất cả các môn.");
         }
 
         // 11. PHẠM VI MÔN HỌC & BẢNG HỌC SINH TRUNG TÂM
@@ -4288,13 +4635,8 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
 
         function detectBankCategoryByName(name) {
             const s = String(name || "").toLowerCase();
-            if (s.includes("tiếng việt") || s.includes("tieng viet")) return "Tiếng việt";
-            if (s.includes("toán") || s.includes("toan")) return "Toán";
-            if (s.includes("đạo đức") || s.includes("dao duc")) return "Đạo đức";
-            if (s.includes("khoa học") || s.includes("tự nhiên") || s.includes("tnxh")) return "Khoa học";
-            if (s.includes("lịch sử") || s.includes("địa lý")) return "Lịch sử và Địa lý";
-            if (s.includes("công nghệ") || s.includes("tin học") || s.includes("th-cn")) return "TH-CN (Công nghệ)";
-            if (s.includes("trải nghiệm") || s.includes("hđtn")) return "Hoạt động trải nghiệm";
+            const subject = matchSubject(name);
+            if (subject) return subject;
             if (s.includes("năng lực chung") || s.includes("nl chung") || s === "nl_chung") return "NL_CHUNG";
             if (s.includes("năng lực đặc thù") || s.includes("nl đặc thù") || s === "nl_dacthu") return "NL_DACTHU";
             if (s.includes("phẩm chất") || s.includes("pham chat") || s === "pham_chat") return "PHAM_CHAT";
@@ -4464,6 +4806,8 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             const period = document.getElementById("periodSelect").value;
             const catKey = normalizeSubjectCategory(activeTargetKey);
             const ppctList = getPPCTTopicsForSubject(period, catKey);
+            const yccd = window.PPCTHub ? PPCTHub.yccd(grade, period, catKey) : { ds: [], caNam: false };
+            const yccdList = yccd.ds.slice(0, 40);
 
             showToast(`Đang gọi Gemini AI viết nhận xét "${activeTargetKey}" cho ${studentsData.length} học sinh...`);
 
@@ -4476,7 +4820,8 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
                 }));
 
                 const promptText = `Bạn là giáo viên tiểu học giàu kinh nghiệm. Hãy viết lời nhận xét chuẩn Thông tư 27/2020/TT-BGDĐT cho danh sách học sinh Lớp ${grade}, kỳ ${period}, danh mục "${activeTargetKey}".
-Kiến thức Phân phối chương trình giai đoạn này: ${ppctList.join("; ")}.
+Kiến thức Phân phối chương trình giai đoạn này: ${ppctList.join("; ") || "chưa có, viết nhận xét chung theo môn"}.
+${yccdList.length ? `Yêu cầu cần đạt để tham khảo${yccd.caNam ? " (tính cho cả năm, chỉ dùng mục khớp bài đã học)" : ""}: ${yccdList.join("; ")}.` : ""}
 Quy định bổ sung: ${customSchoolDirective || "Ngắn gọn, khích lệ vì sự tiến bộ của học sinh, dưới 400 ký tự mỗi em"}.
 Mức đánh giá: T là Hoàn thành tốt/Tốt, H hoặc Đ là Hoàn thành/Đạt, C là Chưa hoàn thành/Cần cố gắng.
 Mỗi nhận xét bắt đầu bằng từ "Em", không dùng dấu ngoặc đơn, mỗi em một cách diễn đạt khác nhau. Không nêu tên chủ đề, chủ điểm hay tên bài đọc; viết dựa vào kiến thức, kĩ năng và yêu cầu cần đạt mà em đã học. Giáo viên xưng là "${teacherTitle}"; nếu cần xưng hô chỉ viết "${teacherTitle}", không viết "Thầy/cô".

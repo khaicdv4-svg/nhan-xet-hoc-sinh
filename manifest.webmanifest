@@ -21,5 +21,13 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://nhan-xet-hoc-sinh.vercel.app/manifest.webmanifest",
+      "id": "https://nhan-xet-hoc-sinh.vercel.app/"
+    }
+  ],
+  "prefer_related_applications": false
 }

@@ -474,7 +474,13 @@
         .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .class-level-button { padding: 4px 9px; border-radius: 6px; background: var(--marker); color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
         .class-level-button:hover:not(:disabled) { background: #ffd84d; }
-        .class-level-body { display: grid; gap: 14px; }
+        .class-level-body { display: grid; gap: 12px; overflow-y: auto; }
+        .class-level-subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; padding: 8px; border: 1.5px dashed var(--line-strong); border-radius: 8px; }
+        .class-level-subjects.hidden { display: none; }
+        .class-level-body .class-level-subjects label { min-height: 38px; padding: 5px 10px; font-size: 14px; background: #fff; }
+        .class-level-foot { flex-shrink: 0; padding: 12px 20px 14px; background: var(--tint); border-top: 1px solid var(--line); }
+        .class-level-body fieldset { grid-template-columns: 1fr 1fr; } .class-level-subjects { grid-column: 1 / -1; }
+        @media (max-width: 560px) { .class-level-body fieldset { grid-template-columns: 1fr; } }
         .class-level-body legend, .class-level-ask { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--blue); }
         .class-level-body fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
         .class-level-body label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--tint-2); font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -483,10 +489,10 @@
         .class-level-body label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
         .class-level-body input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--blue); }
         .class-level-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .class-level-choices button { min-height: 64px; padding: 8px 6px; border: 2px solid; border-radius: 10px; font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+        .class-level-choices button { min-height: 58px; padding: 8px 6px; border: 2px solid; border-radius: 10px; font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--ink); }
         .class-level-choices button:hover:not(:disabled) { filter: brightness(.96); }
         .class-level-choices [data-level="T"] { background: #d9f7e8; border-color: #1f7a4d; } .class-level-choices [data-level="H"], .class-level-choices [data-level="Đ"] { background: #fff3cf; border-color: #b8791a; } .class-level-choices [data-level="C"] { background: #fde6e3; border-color: #b3302a; }
-        .class-level-note { margin: 0; font-size: 13px; color: var(--muted); }
+        .class-level-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
         .toast-undo { margin-left: 6px; padding: 6px 12px; border-radius: 8px; background: var(--marker); color: var(--ink); font-size: 14px; font-weight: 800; white-space: nowrap; }
 
         /* ---------- Bố cục gọn: dải mỏng phía trên, mọi thứ vừa một màn hình ---------- */
@@ -1021,17 +1027,20 @@
     <!-- MODAL 1: KHO PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) ĐA ĐỊNH DẠNG                    -->
     <!-- ========================================================================= -->
     <div id="modalClassLevel" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="classLevelTitle" onclick="if (event.target === this) closeModal('modalClassLevel')">
-        <div class="card-3d max-w-lg w-full overflow-hidden">
-            <div class="card-3d-header px-6 py-4 flex items-center justify-between"><h3 id="classLevelTitle" class="font-bold text-xl text-[#fff1a8]">Chọn nhanh mức cho cả lớp</h3><button type="button" onclick="closeModal('modalClassLevel')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white" aria-label="Đóng"><i data-lucide="x" class="w-6 h-6"></i></button></div>
+        <div class="card-3d max-w-2xl w-full overflow-hidden flex flex-col max-h-[94vh]">
+            <div class="card-3d-header px-6 py-3 flex items-center justify-between shrink-0"><h3 id="classLevelTitle" class="font-bold text-xl text-[#fff1a8]">Chọn nhanh mức cho cả lớp</h3><button type="button" onclick="closeModal('modalClassLevel')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white" aria-label="Đóng"><i data-lucide="x" class="w-6 h-6"></i></button></div>
             <div class="p-5 bg-[#fbfcff] class-level-body">
                 <fieldset id="classLevelScope"><legend>Áp dụng cho</legend>
-                    <label><input type="radio" name="classLevelScope" value="ONE" checked onchange="updateClassLevelInfo()"><span id="classLevelOne"></span></label>
-                    <label id="classLevelAllRow"><input type="radio" name="classLevelScope" value="ALL" onchange="updateClassLevelInfo()"><span id="classLevelAll"></span></label>
+                    <label><input type="radio" name="classLevelScope" value="ALL" checked onchange="updateClassLevelInfo()"><span id="classLevelAll"></span></label>
+                    <label id="classLevelPickRow"><input type="radio" name="classLevelScope" value="PICK" onchange="updateClassLevelInfo()"><span>Tùy chọn (tích vào các môn)</span></label>
+                    <div id="classLevelSubjects" class="class-level-subjects hidden"></div>
                 </fieldset>
                 <fieldset><legend>Học sinh</legend>
                     <label><input type="radio" name="classLevelWho" value="MISSING" onchange="updateClassLevelInfo()"><span id="classLevelMissing"></span></label>
                     <label><input type="radio" name="classLevelWho" value="EVERY" onchange="updateClassLevelInfo()"><span id="classLevelEvery"></span></label>
                 </fieldset>
+            </div>
+            <div class="class-level-foot">
                 <p class="class-level-ask">Bấm một mức để áp dụng ngay:</p>
                 <div id="classLevelChoices" class="class-level-choices"></div>
                 <p class="class-level-note">Sau đó thầy/cô chỉ cần chỉnh lại những em có mức khác.</p>
@@ -4108,8 +4117,10 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             const active = document.getElementById("activePreviewTarget").value || (availableSheetsOrTargets[0] && availableSheetsOrTargets[0].key);
             // Năng lực – phẩm chất dùng chung một mức cho cả ba nhóm
             if (targetMode(active) === "NLPC") return availableSheetsOrTargets.filter(t => targetMode(t.key) === "NLPC").map(t => t.key);
-            const all = document.querySelector('input[name="classLevelScope"]:checked').value === "ALL";
-            return all ? availableSheetsOrTargets.filter(t => targetMode(t.key) === "MON_HOC").map(t => t.key) : [active];
+            const subjects = availableSheetsOrTargets.filter(t => targetMode(t.key) === "MON_HOC").map(t => t.key);
+            if (document.querySelector('input[name="classLevelScope"]:checked').value === "ALL") return subjects;
+            const ticked = new Set(Array.from(document.querySelectorAll("#classLevelSubjects input:checked")).map(i => Number(i.value)));
+            return subjects.filter((_, i) => ticked.has(i));
         }
 
         // Khi mở 2 file: chỉ tính em có tên trong file tương ứng
@@ -4130,12 +4141,14 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
         }
 
         function updateClassLevelInfo() {
+            const picking = document.querySelector('input[name="classLevelScope"]:checked').value === "PICK";
+            document.getElementById("classLevelSubjects").classList.toggle("hidden", !picking);
             const keys = classLevelTargets();
             const missing = studentsData.filter(st => keys.some(k => hasRowFor(st, k) && !VALID_LEVELS.includes(levelFor(st, k)))).length;
             const total = studentsData.filter(st => keys.some(k => hasRowFor(st, k))).length;
             const missInput = document.querySelector('input[name="classLevelWho"][value="MISSING"]');
-            missInput.disabled = missing === 0;
-            if (!missing || !document.querySelector('input[name="classLevelWho"]:checked')) document.querySelector(`input[name="classLevelWho"][value="${missing ? "MISSING" : "EVERY"}"]`).checked = true;
+            missInput.disabled = keys.length > 0 && missing === 0;
+            if (keys.length && (!missing || !document.querySelector('input[name="classLevelWho"]:checked'))) document.querySelector(`input[name="classLevelWho"][value="${missing ? "MISSING" : "EVERY"}"]`).checked = true;
             document.getElementById("classLevelMissing").textContent = `Chỉ các em chưa có mức (${missing} em)`;
             document.getElementById("classLevelEvery").textContent = `Tất cả ${total} em, thay cả mức đã chọn`;
             const none = classLevelPlan().length === 0;
@@ -4150,11 +4163,12 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             const select = document.getElementById("activePreviewTarget");
             const nlpc = targetMode(select.value) === "NLPC";
             const subjects = availableSheetsOrTargets.filter(t => targetMode(t.key) === "MON_HOC");
-            document.querySelector('input[name="classLevelScope"][value="ONE"]').checked = true;
+            document.querySelector('input[name="classLevelScope"][value="ALL"]').checked = true;
             document.querySelectorAll('input[name="classLevelWho"]').forEach(i => { i.checked = false; });
-            document.getElementById("classLevelOne").textContent = nlpc ? "Năng lực chung, năng lực đặc thù và phẩm chất" : (select.options[select.selectedIndex] || {}).text || "Môn đang xem";
-            document.getElementById("classLevelAll").textContent = `Tất cả ${subjects.length} môn`;
-            document.getElementById("classLevelAllRow").classList.toggle("hidden", nlpc || subjects.length < 2);
+            document.getElementById("classLevelAll").textContent = nlpc ? "Năng lực chung, năng lực đặc thù và phẩm chất" : `Tất cả ${subjects.length} môn`;
+            document.getElementById("classLevelPickRow").classList.toggle("hidden", nlpc || subjects.length < 2);
+            // Mở phần tùy chọn thì tích sẵn môn đang xem
+            document.getElementById("classLevelSubjects").innerHTML = subjects.map((t, i) => `<label><input type="checkbox" value="${i}" ${t.key === select.value ? "checked" : ""} onchange="updateClassLevelInfo()"><span>${escapeHtml(String(t.label || t.key).replace(/^Môn:\s*/, ""))}</span></label>`).join("");
             const levels = nlpc ? [["T", "Tốt"], ["Đ", "Đạt"], ["C", "Cần cố gắng"]] : [["T", "Hoàn thành tốt"], ["H", "Hoàn thành"], ["C", "Chưa hoàn thành"]];
             document.getElementById("classLevelChoices").innerHTML = levels.map(([code, name]) => `<button type="button" data-level="${code}" onclick="applyClassLevel('${code}')">${name}<br>(${code})</button>`).join("");
             updateClassLevelInfo();
@@ -4186,7 +4200,8 @@ Mức đã có trong file hoặc thầy/cô đã chọn được giữ nguyên. 
             closeModal("modalClassLevel");
             renderStudentTable();
             updateFooterStats();
-            showToast(`Đã chọn mức ${level} cho ${before.length} em.`, () => {
+            const subjectCount = new Set(plan.map(p => p.key)).size;
+            showToast(`Đã chọn mức ${level} cho ${before.length} em${targetMode(plan[0].key) === "MON_HOC" ? `, ${subjectCount} môn` : ""}.`, () => {
                 before.forEach(b => {
                     ["level", "levelNLPC", "subjectLevels", "suggested", "comments"].forEach(k => { if (b[k] === undefined) delete b.st[k]; else b.st[k] = b[k]; });
                 });
